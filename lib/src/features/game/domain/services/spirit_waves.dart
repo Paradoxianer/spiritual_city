@@ -2,6 +2,7 @@ import 'dart:math';
 
 import '../../../menu/domain/models/difficulty.dart';
 import '../models/daemon_kind.dart';
+import '../models/stronghold_kind.dart';
 
 /// The waves of one visit to the invisible world – second attempt
 /// (playtest 2026-11-15, docs/game_design/daemons_and_combat.md "Notizen
@@ -88,6 +89,17 @@ class SpiritWaves {
       for (var i = 0; i < n; i++) i < kinds.length ? kinds[i] : kinds[rng.nextInt(kinds.length)],
     ]..sort((a, b) => a.index.compareTo(b.index));
   }
+
+  /// [plan] coming out of a nearby stronghold of [kind] (playtest
+  /// 2026-11-26): [StrongholdKind.waveExtra] more daemons – 🪨 and 🐍 like
+  /// its old guards – and one tier stronger ([fortressTierBonus]).
+  static List<DaemonKind> fromFortress(List<DaemonKind> plan, StrongholdKind kind) => [
+        ...plan,
+        for (var i = 0; i < kind.waveExtra; i++) i.isEven ? DaemonKind.brute : DaemonKind.lurker,
+      ]..sort((a, b) => a.index.compareTo(b.index));
+
+  /// Tiers a wave out of a stronghold is stronger.
+  static const int fortressTierBonus = 1;
 
   /// On entering: 🌊1 runs at once.
   void start(Difficulty d, Random rng) {

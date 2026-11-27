@@ -7,14 +7,14 @@ import 'quarter.dart';
 /// Eccl 4:12). Decided by the city itself – the same for every player.
 enum StrongholdKind {
   /// 🏰 As before: one pastor manages.
-  fort('🏰', 1.0, 1, 25, false, 3, 46),
+  fort('🏰', 1.0, 1, 25, false, 1, 46),
 
   /// 🏰🏰 Bulwark: hard alone, comfortable with a disciple.
-  bulwark('🏰🏰', 1.6, 2, 30, true, 4, 56),
+  bulwark('🏰🏰', 1.6, 2, 30, true, 1, 56),
 
   /// 🏯 Great fortress (city centre, city hall, slums): hardly possible
   /// alone – it keeps healing until several pray together.
-  greatFortress('🏯', 3.0, 3, 45, true, 6, 70);
+  greatFortress('🏯', 3.0, 3, 45, true, 2, 70);
 
   final String emoji;
 
@@ -31,11 +31,14 @@ enum StrongholdKind {
   /// Heals even while hit – unless enough pray together.
   final bool healsWhileHit;
 
-  final int maxGuards;
+  /// Extra daemons each 🌊 wave brings when it comes out of this
+  /// stronghold (playtest 2026-11-26: near a fortress the waves grow –
+  /// capped, so a great fortress stays winnable with help).
+  final int waveExtra;
   final double radius;
 
   const StrongholdKind(this.emoji, this.energyFactor, this.unityNeeded, this.regenPerSecond,
-      this.healsWhileHit, this.maxGuards, this.radius);
+      this.healsWhileHit, this.waveExtra, this.radius);
 
   double get energy => Awakening.strongholdEnergy * energyFactor;
 

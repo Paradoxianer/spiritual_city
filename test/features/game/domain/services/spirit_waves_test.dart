@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spiritual_city/src/features/game/domain/models/daemon_kind.dart';
+import 'package:spiritual_city/src/features/game/domain/models/stronghold_kind.dart';
 import 'package:spiritual_city/src/features/game/domain/services/combat_abilities.dart';
 import 'package:spiritual_city/src/features/game/domain/services/spirit_waves.dart';
 import 'package:spiritual_city/src/features/menu/domain/models/difficulty.dart';
@@ -77,5 +78,16 @@ void main() {
     expect(SpiritWaves.darkness(12), 1.0);
     expect(SpiritWaves.darkness(40), 1.0);
     expect(SpiritWaves.callCost(10), greaterThan(SpiritWaves.callCost(2)));
+  });
+
+  // Playtest 2026-11-26: „🌊1 👹 1/1 – aber 7 Dämonen umgeben einen“.
+  test('a wave out of a stronghold is a little bigger, capped', () {
+    final plan = SpiritWaves.plan(1, Difficulty.normal, Random(1));
+    expect(SpiritWaves.fromFortress(plan, StrongholdKind.fort).length, plan.length + 1);
+    expect(SpiritWaves.fromFortress(plan, StrongholdKind.greatFortress).length, plan.length + 2);
+    for (final k in StrongholdKind.values) {
+      expect(k.waveExtra, inInclusiveRange(1, 2));
+    }
+    expect(SpiritWaves.fortressTierBonus, 1);
   });
 }

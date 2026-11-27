@@ -147,3 +147,9 @@ Typen, Schwächen, Kombo-Kette, Stufen und Gnadenfrist wie oben beschrieben (`Da
 ## 8. Akzeptanz
 
 Siehe #178. Kernpunkt: ≥ 3 Typen unterscheidbar, Schwäche je Typ, Kombo messbar stärker (Unit-Test), Tier sichtbar, Skalierung mit Gnadenfrist.
+
+### Nur die Welle, Festungen verstärken sie (Playtest 2026-11-26)
+
+- Beobachtung: „🌊1 👹 1/1 – aber 7 Dämonen umgeben einen.“ In der sichtbaren Welt sammelten sich unbemerkt freie Dämonen an (bis 15), und die 🏰 schickte alle 7 s Wächter. Beides zählte nicht zur Welle.
+- **Jetzt erscheinen nur die Dämonen der Welle.** Der freie Spawn ist weg. Beim Betreten verschwinden Reste früherer Besuche. Nur der 👁️ eines Besessenen bleibt, denn er gehört zu diesem Menschen.
+- **Festungen ohne Wächter:** Steht man nahe an einer Festung (`StrongholdComponent.activeReach`, also in Sichtweite), kommt die Welle **aus der Festung**. Sie bringt mehr Dämonen (🏰 und 🏰🏰 +1, 🏯 +2, `StrongholdKind.waveExtra`), die eine Stufe stärker sind (`SpiritWaves.fortressTierBonus`, höchstens Stufe 3). Die Anzeige `👹 x/y` zählt sie mit, die Vorschau ➡️ zeigt die Welle ohne Festungszuschlag.
