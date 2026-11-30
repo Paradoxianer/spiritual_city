@@ -7,7 +7,6 @@ import 'package:flutter/material.dart' show VoidCallback, Colors, TextPainter, T
 
 import '../../../../../core/audio/game_sound.dart';
 import '../../../../../core/utils/stable_hash.dart';
-import '../../../domain/actions/practice.dart';
 import '../../../domain/interior/interior_layout.dart';
 import '../../../domain/models/building_model.dart';
 import '../../../domain/models/npc_model.dart';
@@ -456,17 +455,6 @@ class _WallStatus extends Component {
 
   static final Paint _p = Paint();
 
-  // The pink ♥ of the people dialog (RelationshipHearts) – not ❤️, which is
-  // the pastor's health.
-  static final TextPainter _heart = _heartPainter(const Color(0xFFFF8A80));
-  static TextPainter _heartPainter(Color color) => TextPainter(
-        text: TextSpan(
-          text: '♥',
-          style: TextStyle(fontSize: 13, color: color, shadows: const [Shadow(blurRadius: 3, color: Color(0xFF000000))]),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-
   @override
   void render(Canvas canvas) {
     const c = InteriorWorld.cell;
@@ -474,19 +462,13 @@ class _WallStatus extends Component {
     final l = room.layout;
 
     // ●●○ interaction points of this visit – used ones bright; all used →
-    // the visit ends. To their left the ♥ relationship (like the dialog
-    // header with people): it never locks, it only makes things easier.
+    // the visit ends. More points the better the house knows the pastor –
+    // no extra ♥ here (playtest 2026-11-30: hearts next to the points
+    // showed the same number twice, and a house has no heart).
     final max = b.maxSessionInteractions.clamp(1, 12);
     final done = b.currentSessionInteractions.clamp(0, max);
     const r = 6.0, gap = 18.0;
-    final hearts = Relationship.level(b.sessionBonus);
-    final width = (max - 1) * gap + (hearts > 0 ? hearts * 12.0 + 10 : 0);
-    var hx = l.width * c / 2 - width / 2;
-    for (var i = 0; i < hearts; i++) {
-      _heart.paint(canvas, Offset(hx - _heart.width / 2, c * 0.5 - _heart.height / 2));
-      hx += 12;
-    }
-    if (hearts > 0) hx += 10;
+    final hx = l.width * c / 2 - (max - 1) * gap / 2;
     for (var i = 0; i < max; i++) {
       final o = Offset(hx + i * gap, c * 0.5);
       _p.color = const Color(0xAA000000);
