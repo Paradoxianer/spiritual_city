@@ -19,7 +19,7 @@ Tester fanden „🔒59“ im Stadion und hielten es für ein Level. Die Zahl hi
 
 - **Wie oft der Pastor kam, sperrt nichts mehr.** Die Tabellen unten nennen noch Schwellen wie „>20 Interaktionen“; die gelten nicht mehr. Aktionen werden durch ihre **Kosten** gebremst (🙏 ❤️ 🍞 📦) und durch die **Aktionspunkte ●●○ eines Besuchs** (wie bei Menschen: sind sie verbraucht, endet der Besuch).
 - **♥ Beziehung** gibt es bei Häusern wie bei Menschen (`Relationship.level(sessionBonus)`). Nur echte Aktionen lassen sie wachsen. Sie **sperrt nie**, sie macht nur leichter: mehr Aktionspunkte, die Tür geht leichter auf, ☕ stärkt mehr (`houseVisitRefill`: 40 → 100), Spenden werden wahrscheinlicher.
-- **Nachtrag 2026-11-30: kein ♥ bei Häusern.** Die Punkte sind `2 + sessionBonus`, die Herzen waren `sessionBonus`, also zweimal dieselbe Zahl. Dazu passt ein Herz nicht zu einem Haus. In Häusern zeigt jetzt nur die wachsende Zahl der ●-Punkte, wie vertraut man ist, auch vor dem Klopfen (`🎲 % ○○○`). Die Wirkung bleibt gleich. ♥ gibt es nur noch bei Menschen.
+- **Nachtrag 2026-11-30: kein ♥ mehr.** Die Punkte sind `2 + sessionBonus`, die Herzen waren `sessionBonus`, also zweimal dieselbe Zahl. Dazu passt ein Herz nicht zu einem Haus. In Häusern zeigt jetzt nur die wachsende Zahl der ●-Punkte, wie vertraut man ist. Die Wirkung bleibt gleich. Auch bei Menschen fällt ♥ weg (gleiche Dopplung, keep it simple). Vor dem Klopfen steht nur `🎲 %`, die Punkte sieht man erst im Haus.
 - **Wenige Sperren bleiben.** Jede sagt mit bekannten Emojis, was fehlt:
   - `🔒✝️`: Ein Christ wohnt bzw. arbeitet hier. Gilt für Gruppen (📖👥) und für 🙏👥, wo alle Bewohner Christen sein müssen.
   - `🔒⛪👥 12/20`: Die Gemeinde ist noch zu klein. ⭕ Gebetskreis braucht 5, 🏟️ Großevent 20.

@@ -446,7 +446,7 @@ class _TutorialGuide extends Component {
   }
 }
 
-/// ♥ relationship and interaction points on the top wall (like the dialog
+/// Interaction points on the top wall (like the dialog
 /// header with people) and the house's
 /// ✝️ holiness as a bar in the right wall (playtest 2026-10-18).
 class _WallStatus extends Component {

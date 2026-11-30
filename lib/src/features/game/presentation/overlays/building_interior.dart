@@ -103,18 +103,11 @@ class _BuildingInteriorOverlayState extends State<BuildingInteriorOverlay> {
         children: [
           const Text('🚪', style: TextStyle(fontSize: 56)),
           const SizedBox(height: 8),
-          // Success chance, and the points this visit will have – more the
-          // better the house knows the pastor (no ♥ for houses, playtest
-          // 2026-11-30).
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                '🎲 $chance %  ',
-                style: TextStyle(color: Colors.white.withValues(alpha: 0.75), fontSize: 15),
-              ),
-              SessionDots(done: 0, max: building.maxSessionInteractions),
-            ],
+          // Only the chance – the ●●○ points show inside (playtest
+          // 2026-11-30: nothing about the visit before the door opens).
+          Text(
+            '🎲 $chance %',
+            style: TextStyle(color: Colors.white.withValues(alpha: 0.75), fontSize: 15),
           ),
           if (building.residents.isNotEmpty) ...[
             const SizedBox(height: 14),

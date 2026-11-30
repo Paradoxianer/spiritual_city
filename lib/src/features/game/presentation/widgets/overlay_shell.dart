@@ -229,20 +229,3 @@ class SessionDots extends StatelessWidget {
   }
 }
 
-/// Relationship level with a person (♥ per level, release_roadmap.md §3.4).
-class RelationshipHearts extends StatelessWidget {
-  final int level;
-  const RelationshipHearts({super.key, required this.level});
-
-  @override
-  Widget build(BuildContext context) {
-    if (level <= 0) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(right: 6),
-      child: Text(
-        '♥' * level,
-        style: const TextStyle(color: Color(0xFFFF8A80), fontSize: 12, letterSpacing: 1),
-      ),
-    );
-  }
-}

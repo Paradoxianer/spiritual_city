@@ -285,7 +285,6 @@ class _DialogOverlayState extends State<DialogOverlay> {
         ],
       ),
       trailing: [
-        RelationshipHearts(level: Relationship.level(model.sessionBonus)),
         SessionDots(done: model.currentSessionInteractions, max: model.maxSessionInteractions),
       ],
       onClose: _isReadingBible ? null : () => widget.game.closeDialog(),
