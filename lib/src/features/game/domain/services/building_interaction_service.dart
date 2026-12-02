@@ -254,9 +254,10 @@ class BuildingInteractionService {
   // Base duration (seconds) for time-based residential actions.
   static const int houseVisitSeconds = 10;
 
-  /// ❤️ and 🍞 a coffee visit gives with [hearts] ♥ of relationship: 40 for
-  /// a house met for the first time, 100 from four ♥ on.
-  static double houseVisitRefill(int hearts) => min(100.0, 40.0 + 15.0 * hearts);
+  /// ❤️ and 🍞 a coffee visit gives with [hearts] levels of relationship
+  /// (more ●): 25 for a house met for the first time, 100 from five on
+  /// (playtest 2026-12-02: a little less at the start).
+  static double houseVisitRefill(int hearts) => min(100.0, 25.0 + 15.0 * hearts);
 
   BuildingInteractionResult _residentialAction(
     String actionType,
@@ -291,14 +292,14 @@ class BuildingInteractionService {
         );
 
       // ── Hausbesuch (☕): open from the first visit (playtest 2026-11-26);
-      //    the better the pastor knows the house (♥), the more it refreshes
+      //    the better the pastor knows the house (more ●), the more it refreshes
       //    and the likelier a gift.
       case 'houseVisit':
         final hearts = Relationship.level(building.sessionBonus);
         building.interactionCount++;
         final refill = houseVisitRefill(hearts);
         final donationChance =
-            (0.2 + 0.1 * hearts + _wealthModifier(building)).clamp(0.05, 0.9);
+            (0.1 + 0.1 * hearts + _wealthModifier(building)).clamp(0.05, 0.9);
         final hasDonation = _rng.nextDouble() < donationChance;
         if (hasDonation) {
           building.interactionCount += 4;
