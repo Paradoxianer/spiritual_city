@@ -19,7 +19,6 @@ import '../domain/models/skills.dart';
 import '../domain/actions/building_actions.dart';
 import '../domain/actions/game_action.dart';
 import '../domain/actions/npc_actions.dart';
-import '../domain/actions/practice.dart';
 import '../domain/actions/resource.dart';
 import '../domain/help/help_content.dart';
 import '../domain/help/life_texts.dart';
