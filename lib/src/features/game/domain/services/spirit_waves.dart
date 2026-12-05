@@ -32,6 +32,14 @@ class SpiritWaves {
 
   static const double pauseSeconds = 6;
 
+  /// Waves skipped (⏩ while one ran) since the last one beaten.
+  int skipped = 0;
+
+  /// Courage pays (playtest 2026-12-05): skipping costs 🙏, forfeits the
+  /// skipped wave's 📖 and leaves its daemons in the field – so the next
+  /// wave beaten gives +12.5 % 📖 per wave skipped, at most +50 %.
+  static double skipFactor(int skipped) => min(1.5, 1 + 0.125 * skipped);
+
   /// The order in which the kinds join: the slow 🪨 first (easy to hit),
   /// then the quick 🐍, from wave 3 the 🦇 that drains faith.
   static const List<DaemonKind> joining = [DaemonKind.brute, DaemonKind.lurker, DaemonKind.leech];
@@ -105,6 +113,7 @@ class SpiritWaves {
   void start(Difficulty d, Random rng) {
     wave = 1;
     pause = 0;
+    skipped = 0;
     current = plan(1, d, rng);
     next = plan(2, d, rng);
   }

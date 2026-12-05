@@ -157,9 +157,11 @@ class SpiritualDynamicsSystem extends Component with HasGameReference<SpiritWorl
       return;
     }
     final beaten = waves.wave;
+    final bonus = SpiritWaves.skipFactor(waves.skipped);
+    waves.skipped = 0;
     waves.cleared(game.difficulty, _rng);
     _publish(0);
-    game.onWaveCleared(beaten);
+    game.onWaveCleared(beaten, bonus: bonus);
   }
 
   /// Tapping the 🌊 badge (playtest 2026-11-20): in the pause the wave
@@ -179,6 +181,7 @@ class SpiritualDynamicsSystem extends Component with HasGameReference<SpiritWorl
     }
     game.spendFaith(cost);
     // The left-overs keep their wave (and strength) but no longer count.
+    waves.skipped++;
     waves.cleared(game.difficulty, _rng);
     waves.pause = 0;
     _spawnWave();

@@ -12,36 +12,36 @@ class ResourceStage {
   int stage = 1;
   double totalAccumulated = 0;
 
-  /// Returns the threshold for the NEXT stage.
-  /// Calculation: 250 * (1.5 ^ (stage - 1)) - rounded to nice numbers.
-  double get nextThreshold {
-    if (stage == 1) return 250;
-    if (stage == 2) return 750;
-    if (stage == 3) return 1750;
-    if (stage == 4) return 3500;
-    if (stage == 5) return 6500;
-    return 6500 * (stage - 4) * 1.5; // Fallback
-  }
+  /// Total at which [s] begins: 0, 250, 750, 1750, 3500, 6500, then
+  /// 6500 × 1.5 × (s − 5).
+  static double thresholdOf(int s) => switch (s) {
+        <= 1 => 0,
+        2 => 250,
+        3 => 750,
+        4 => 1750,
+        5 => 3500,
+        6 => 6500,
+        _ => 6500 * (s - 5) * 1.5,
+      };
 
-  /// Returns the threshold of the CURRENT stage (for progress bar calculation).
-  double get currentThreshold {
-    if (stage == 1) return 0;
-    if (stage == 2) return 250;
-    if (stage == 3) return 750;
-    if (stage == 4) return 1750;
-    if (stage == 5) return 3500;
-    return 3500; // Simplified
-  }
+  /// Returns the threshold for the NEXT stage.
+  double get nextThreshold => thresholdOf(stage + 1);
+
+  /// Returns the threshold of the CURRENT stage (for progress bar
+  /// calculation). From stage 6 on this used to stay at 3500, so the cyan
+  /// strip did not start over after a level-up (playtest 2026-12-05).
+  double get currentThreshold => thresholdOf(stage);
 
   double get progress => ((totalAccumulated - currentThreshold) / (nextThreshold - currentThreshold)).clamp(0.0, 1.0);
 
   bool add(double amount) {
     totalAccumulated += amount.abs();
-    if (totalAccumulated >= nextThreshold) {
+    var up = false;
+    while (totalAccumulated >= nextThreshold) {
       stage++;
-      return true; // Level up!
+      up = true; // Level up!
     }
-    return false;
+    return up;
   }
 
   Map<String, dynamic> toJson() => {

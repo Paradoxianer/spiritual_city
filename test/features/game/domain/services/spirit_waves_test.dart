@@ -90,4 +90,12 @@ void main() {
     }
     expect(SpiritWaves.fortressTierBonus, 1);
   });
+
+  // Playtest 2026-12-05: skipping is brave – the next beaten wave pays more.
+  test('skipping waves raises the next wave\'s wisdom, capped', () {
+    expect(SpiritWaves.skipFactor(0), 1.0);
+    expect(SpiritWaves.skipFactor(1), 1.125);
+    expect(SpiritWaves.skipFactor(2), 1.25);
+    expect(SpiritWaves.skipFactor(10), 1.5);
+  });
 }
