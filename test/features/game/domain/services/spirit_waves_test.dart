@@ -92,10 +92,16 @@ void main() {
   });
 
   // Playtest 2026-12-05: skipping is brave – the next beaten wave pays more.
-  test('skipping waves raises the next wave\'s wisdom, capped', () {
+  test('skipping waves raises the next wave\'s wisdom, ever slower, no cap', () {
     expect(SpiritWaves.skipFactor(0), 1.0);
     expect(SpiritWaves.skipFactor(1), 1.125);
-    expect(SpiritWaves.skipFactor(2), 1.25);
-    expect(SpiritWaves.skipFactor(10), 1.5);
+    for (var n = 1; n < 20; n++) {
+      final gain = SpiritWaves.skipFactor(n + 1) - SpiritWaves.skipFactor(n);
+      expect(gain, greaterThan(0), reason: 'always more for $n');
+      expect(gain, lessThan(SpiritWaves.skipFactor(n) - SpiritWaves.skipFactor(n - 1)));
+    }
+    expect(SpiritWaves.skipFactor(10), greaterThan(1.8));
+    expect(SpiritWaves.speed(1), 1.0);
+    expect(SpiritWaves.speed(40), 1.6);
   });
 }

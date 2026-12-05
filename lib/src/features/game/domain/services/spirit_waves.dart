@@ -37,8 +37,16 @@ class SpiritWaves {
 
   /// Courage pays (playtest 2026-12-05): skipping costs 🙏, forfeits the
   /// skipped wave's 📖 and leaves its daemons in the field – so the next
-  /// wave beaten gives +12.5 % 📖 per wave skipped, at most +50 %.
-  static double skipFactor(int skipped) => min(1.5, 1 + 0.125 * skipped);
+  /// wave beaten gives more 📖, growing ever slower but without a cap (the
+  /// limit is the daemons' strength and speed, [speed]): 1.125, 1.23,
+  /// 1.32, 1.41, 1.49, 1.57 … 1.89 for ten.
+  static double skipFactor(int skipped) =>
+      skipped <= 0 ? 1.0 : 1 + 0.125 * pow(skipped, 0.85);
+
+  /// How fast a daemon of [wave] moves: +4 % each wave (🌊6 1.2×, 🌊11
+  /// 1.4×), at most 1.6× – faster still and it could hardly be hit on a
+  /// phone.
+  static double speed(int wave) => min(1.6, 1 + 0.04 * (wave - 1));
 
   /// The order in which the kinds join: the slow 🪨 first (easy to hit),
   /// then the quick 🐍, from wave 3 the 🦇 that drains faith.
