@@ -103,9 +103,10 @@ class _BuildingInteriorOverlayState extends State<BuildingInteriorOverlay> {
         children: [
           const Text('🚪', style: TextStyle(fontSize: 56)),
           const SizedBox(height: 8),
-          // Success chance, with the known-house bonus as 🤝.
+          // Only the chance – the ●●○ points show inside (playtest
+          // 2026-11-30: nothing about the visit before the door opens).
           Text(
-            '🎲 $chance %${building.interactionCount >= 3 ? '  🤝' : ''}',
+            '🎲 $chance %',
             style: TextStyle(color: Colors.white.withValues(alpha: 0.75), fontSize: 15),
           ),
           if (building.residents.isNotEmpty) ...[

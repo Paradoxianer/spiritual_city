@@ -446,7 +446,8 @@ class _TutorialGuide extends Component {
   }
 }
 
-/// Visit points on the top wall (like the dialog header) and the house's
+/// Interaction points on the top wall (like the dialog
+/// header with people) and the house's
 /// ✝️ holiness as a bar in the right wall (playtest 2026-10-18).
 class _WallStatus extends Component {
   final InteriorWorld room;
@@ -460,13 +461,16 @@ class _WallStatus extends Component {
     final b = room.building;
     final l = room.layout;
 
-    // ●●○ – used points bright; all used → the visit ends.
+    // ●●○ interaction points of this visit – used ones bright; all used →
+    // the visit ends. More points the better the house knows the pastor –
+    // no extra ♥ here (playtest 2026-11-30: hearts next to the points
+    // showed the same number twice, and a house has no heart).
     final max = b.maxSessionInteractions.clamp(1, 12);
     final done = b.currentSessionInteractions.clamp(0, max);
     const r = 6.0, gap = 18.0;
-    final x0 = l.width * c / 2 - (max - 1) * gap / 2;
+    final hx = l.width * c / 2 - (max - 1) * gap / 2;
     for (var i = 0; i < max; i++) {
-      final o = Offset(x0 + i * gap, c * 0.5);
+      final o = Offset(hx + i * gap, c * 0.5);
       _p.color = const Color(0xAA000000);
       canvas.drawCircle(o, r + 1.5, _p);
       _p.color = i < done ? const Color(0xFFFFD54F) : const Color(0x55FFFFFF);
