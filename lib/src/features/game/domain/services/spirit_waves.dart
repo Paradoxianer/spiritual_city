@@ -43,10 +43,10 @@ class SpiritWaves {
   static double skipFactor(int skipped) =>
       skipped <= 0 ? 1.0 : 1 + 0.125 * pow(skipped, 0.85);
 
-  /// How fast a daemon of [wave] moves: +4 % each wave (🌊6 1.2×, 🌊11
-  /// 1.4×), at most 1.6× – faster still and it could hardly be hit on a
-  /// phone.
-  static double speed(int wave) => min(1.6, 1 + 0.04 * (wave - 1));
+  /// How fast a daemon of [wave] moves: +2.5 % each wave (🌊5 1.1×, 🌊9
+  /// 1.2×), at most 1.4× from 🌊17 (playtest 2026-12-06: +4 % up to 1.6×
+  /// got fast quickly).
+  static double speed(int wave) => min(1.4, 1 + 0.025 * (wave - 1));
 
   /// The order in which the kinds join: the slow 🪨 first (easy to hit),
   /// then the quick 🐍, from wave 3 the 🦇 that drains faith.
