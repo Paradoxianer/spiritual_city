@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'package:flame/components.dart';
 import 'package:flutter/material.dart';
 
-import '../../domain/models/daemon_kind.dart';
 import '../../domain/models/prayer_combat.dart';
 import '../../domain/models/quarter.dart';
 import '../../domain/models/stronghold_kind.dart';
@@ -12,11 +11,10 @@ import '../../domain/help/near_texts.dart';
 import '../../../../core/i18n/narrator.dart';
 import '../spirit_world_game.dart';
 import 'cell_component.dart';
-import 'daemon_component.dart';
 
 /// A neighbourhood's 🏰 stronghold in the invisible world (#125, §3.3).
 ///
-/// Sends out daemons while the pastor is near. Closed (shielded) until
+/// The 🌊 waves near it come out of it (SpiritualDynamicsSystem). Closed (shielded) until
 /// enough people in the neighbourhood are Christians – then it falls to
 /// sustained Liberation prayer ("Die Waffen unserer Ritterschaft … mächtig
 /// vor Gott, zu zerstören Befestigungen", 2 Cor 10:4). It recovers when the
@@ -32,7 +30,6 @@ class StrongholdComponent extends PositionComponent with HasGameReference<Spirit
 
   double get radius => kind.radius;
   static const double activeReach = 520.0;
-  static const double spawnInterval = 7.0;
 
   /// When each person last prayed at it ('pastor', 'disciple:<id>' …) –
   /// several together stop its healing and hit harder (Mt 18:19).
@@ -44,12 +41,10 @@ class StrongholdComponent extends PositionComponent with HasGameReference<Spirit
 
   bool _narrated = false;
 
-  double _spawnTimer = 0.0;
-
   /// 🪫 Disarmed: no healing while > 0 (seconds).
   double _disarmedFor = 0.0;
 
-  /// ⏳ Bound: half healing, guards come half as often while > 0.
+  /// ⏳ Bound: half healing while > 0.
   double _boundFor = 0.0;
 
   /// Seconds a 🪫 / ⏳ wave (duration 1) works on a stronghold.
@@ -86,7 +81,7 @@ class StrongholdComponent extends PositionComponent with HasGameReference<Spirit
   bool get isOpen => game.quarterStatus.value?.quarter == quarter &&
       (game.quarterStatus.value?.strongholdOpen ?? false);
 
-  bool get _near => position.distanceTo(game.player.position) < activeReach;
+  bool get near => position.distanceTo(game.player.position) < activeReach;
 
   @override
   void update(double dt) {
@@ -105,24 +100,10 @@ class StrongholdComponent extends PositionComponent with HasGameReference<Spirit
       final rate = kind.regenPerSecond * (bound ? 0.5 : 1.0);
       energy = math.min(kind.energy, energy + rate * dt);
     }
-    if (!_near) return;
+    if (!near) return;
     if (!_narrated && isOpen && kind != StrongholdKind.fort) {
       _narrated = true;
       Narrator.say('stronghold.${kind.name}', kind.emoji, kind.emoji, NearTexts.strongholds[kind.name]?.text);
-    }
-    _spawnTimer += bound ? dt * 0.5 : dt;
-    if (_spawnTimer < spawnInterval) return;
-    _spawnTimer = 0;
-    final guards = game.world.children
-        .whereType<DaemonComponent>()
-        .where((d) => !d.model.dissolved && d.position.distanceTo(position) < activeReach)
-        .length;
-    if (guards < kind.maxGuards) {
-      final a = _t * 1.7;
-      game.spiritualDynamics.spawnGuard(
-        position + Vector2(math.cos(a), math.sin(a)) * (radius + 30),
-        math.Random().nextBool() ? DaemonKind.brute : DaemonKind.lurker,
-      );
     }
   }
 

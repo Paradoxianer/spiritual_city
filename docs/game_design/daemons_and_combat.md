@@ -76,6 +76,7 @@ Das Dauer-Nachspawnen war das eigentliche Problem: Es gab keine klaren Wellen, u
   - 🪫 gibt je Entzug 15 % weniger, bis auf 5 %.
   - 📖 0,7 × Welle^1,5.
   - Tipp auf das 🌊-Badge ⏩: In der Pause kommt die Welle sofort. Während einer Welle kommt die nächste gleich dazu. Die Reste der übersprungenen Welle bleiben, ihr Durchbruch und ihre 📖 entfallen.
+  - **Mut lohnt sich (Playtest 2026-12-05):** Die nächste besiegte Welle gibt mehr 📖: Faktor 1 + 0,125 × n^0,85 für n übersprungene Wellen (1,125 · 1,23 · 1,32 · 1,41 · 1,49 · 1,57 … 1,89 bei zehn), also immer etwas mehr, aber ohne Deckel (`SpiritWaves.skipFactor`). Die Grenze setzen die Dämonen selbst: Jede Welle ist 2,5 % schneller (`SpiritWaves.speed`, höchstens 1,4× ab 🌊17, damit man sie am Handy noch treffen kann; anfangs 4 % bis 1,6×, Playtest 2026-12-06: zu schnell), dazu Stärke, Treffer und steigende 🙏-Kosten. Der Bonus gilt auf das Wellen-📖, nicht auf das 📖 je Dämon (0,05–0,3): dort wäre er kaum zu spüren.
   - Der 🏠-Kompass ist in der unsichtbaren Welt ausgeblendet, das Badge steht direkt unter den Leisten.
 - **Gebet verteilt sich, Resistenzen** (Playtest 2026-11-20, zweite Runde: Bis 🌊10 durchgetippt, und eine Menge war nicht schwerer als wenige):
   - Eine Gebetswelle verteilt ihren Schaden auf die getroffenen Dämonen. Der n-te Getroffene bekommt 1/(1+0,5·(n−1)), also 1, ⅔, ½, ⅖ usw. (`DaemonCombatRules.spread`). Wirkdauer und Rückstoß bleiben voll. Eine Menge ist damit schwerer, und Auseinanderdrängen mit 🫸 lohnt sich.
@@ -147,3 +148,13 @@ Typen, Schwächen, Kombo-Kette, Stufen und Gnadenfrist wie oben beschrieben (`Da
 ## 8. Akzeptanz
 
 Siehe #178. Kernpunkt: ≥ 3 Typen unterscheidbar, Schwäche je Typ, Kombo messbar stärker (Unit-Test), Tier sichtbar, Skalierung mit Gnadenfrist.
+
+### Nur die Welle, Festungen verstärken sie (Playtest 2026-11-26)
+
+- Beobachtung: „🌊1 👹 1/1 – aber 7 Dämonen umgeben einen.“ In der sichtbaren Welt sammelten sich unbemerkt freie Dämonen an (bis 15), und die 🏰 schickte alle 7 s Wächter. Beides zählte nicht zur Welle.
+- **Jetzt erscheinen nur die Dämonen der Welle.** Der freie Spawn ist weg. Beim Betreten verschwinden Reste früherer Besuche. Nur der 👁️ eines Besessenen bleibt, denn er gehört zu diesem Menschen.
+- **Festungen ohne Wächter:** Steht man nahe an einer Festung (`StrongholdComponent.activeReach`, also in Sichtweite), kommt die Welle **aus der Festung**. Sie bringt mehr Dämonen (🏰 und 🏰🏰 +1, 🏯 +2, `StrongholdKind.waveExtra`), die eine Stufe stärker sind (`SpiritWaves.fortressTierBonus`, höchstens Stufe 3). Die Anzeige `👹 x/y` zählt sie mit, die Vorschau ➡️ zeigt die Welle ohne Festungszuschlag.
+
+### Stufenbalken (Playtest 2026-12-05)
+
+- Der dünne türkise Streifen über ❤️🙏🍞📦 zeigt den Weg zur nächsten Kapazitätsstufe. Ab Stufe 6 begann er nach einem Aufstieg nicht bei 0, weil die Untergrenze bei 3500 hängen blieb. Jetzt rechnet `ResourceStage.thresholdOf` beide Grenzen aus einer Tabelle (die Schwellen alter Spielstände bleiben gleich), und ein großer Gewinn kann auch zwei Stufen auf einmal bringen.

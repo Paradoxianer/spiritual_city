@@ -12,7 +12,8 @@ extension GameSpiritWaves on SpiritWorldGame {
     if (_explained.add('wave')) Narrator.say('toast.wave', '🌊', '', HelpContent.toasts['wave']?.text);
   }
 
-  void onWaveCleared(int wave) {
+  /// [bonus]: 📖 factor for the waves skipped before ([SpiritWaves.skipFactor]).
+  void onWaveCleared(int wave, {double bonus = 1.0}) {
     final r = SpiritWaves.breakthroughCells(wave) * CellComponent.cellSize;
     final center = player.position.clone();
     world.add(ShockwaveComponent(
@@ -33,7 +34,7 @@ extension GameSpiritWaves on SpiritWorldGame {
       if (m.isConverted || c.position.distanceToSquared(center) > r2) continue;
       m.faith = min(100.0, m.faith + open);
     }
-    final wisdom = SpiritWaves.insight(wave);
+    final wisdom = SpiritWaves.insight(wave) * bonus;
     progress.addInsight(wisdom);
     lootPickupMessage.value = '🌊$wave ✅ 📖+${wisdom.toStringAsFixed(2).replaceFirst(RegExp(r'0$'), '')}';
     GameSound.play(Sfx.awakening, volume: 0.6);

@@ -200,3 +200,14 @@ Rückmeldung zu v5.1: Das Spiel soll so weit wie möglich ohne Text auskommen, d
 
 - Jedes `LifeEvent` hat jetzt ein Feld `story`, einen kurzen **Emoji-Satz**, z. B. `👨💔👩🧒😢` (Trennung der Eltern), `🍺🍺🍺😵` (Alkoholsucht), `🏫📝🎓` (Schulabschluss). Ein Test stellt sicher, dass `story` nie Buchstaben enthält.
 - Eine Zeile besteht aus **Alter · Emoji-Satz**. Feste Zeilen: `0 👶🎉` (Geburt), `❓❓❓` (noch nicht erzählt), `💔➡️🌱` (verarbeitet), `🙏✝️🕊️` (zum Glauben gekommen), `<Alter> 📍` (heute).
+
+## 14. Nachtrag 2026-12-06 — Geheilte Jünger beten stärker 💪
+
+Seelsorge kostet viel ❤️ und Zeit, war im Kampf aber nicht zu spüren. Jetzt stärkt jedes aufgearbeitete Lebensthema (🌫️ → 🌱) die Gebetswellen eines **Jüngers** in der unsichtbaren Welt:
+
+- Faktor `1 + 0,5 × (verarbeitete Wunden / alle Wunden)` auf die Wellenstärke (`Discipleship.healedFactor`), also bis **1,5×**. Er wirkt zusätzlich zu den mit 📖 beigebrachten ⚔️-Stufen; ohne beigebrachte Stufe betet ein Christ weiterhin nicht mit.
+- Ein Leben ohne Wunden bekommt keinen Bonus – geheilt wird, was der Pastor mit ihm aufgearbeitet hat.
+- Voll verarbeitet: im Lebenslauf die Zeile 🌱🌱🌱➡️💪. Kein eigener Wellenrand: Die Ringfarbe zeigt die Gebetsart des Jüngers, ein goldener Rand würde das überdecken (Playtest 2026-12-06).
+- Stattdessen wird in der unsichtbaren Welt das Gold eines Christen kräftiger, je fester er steht: von hellem Gold (`amber[300]`) bis tiefem Gold (`amber[800]`) nach `WorldSimulation.baseStability` (0 … 0,9: verarbeitete Lebensthemen, Gespräche, Gemeinde, Jüngerschaft). Angeschlagene Christen bleiben blassgold.
+- Bewusst gedeckelt: Bis zu 8 Jünger kämpfen selbstständig mit; unbegrenzt starke Jünger würden die Wellen allein erledigen.
+- Biblisch: Wer getröstet wurde, kann andere trösten (2 Kor 1,4).

@@ -537,6 +537,9 @@ class _NpcLifeTimeline extends StatelessWidget {
       if (o.phase == LifePhase.christ) continue;
       rows.add(_LifeLine(story: '${o.event.glyph}➡️🌱', text: LifeTexts.resolved));
     }
+    if (Discipleship.fullyHealed(backstory)) {
+      rows.add(const _LifeLine(story: '🌱🌱🌱➡️💪', text: LifeTexts.healed));
+    }
     if (model.isConverted) {
       rows.add(const _LifeLine(story: '🙏✝️🕊️', text: LifeTexts.converted));
     }

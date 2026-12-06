@@ -141,7 +141,8 @@ class DaemonComponent extends PositionComponent with HasGameReference<SpiritWorl
           Difficulty.normal => _angularSpeedNormal,
           Difficulty.hard   => _angularSpeedHard,
         } *
-        model.kind.speedFactor;
+        model.kind.speedFactor *
+        (model.wave > 0 ? SpiritWaves.speed(model.wave) : 1.0);
     _cellDrainMultiplier =
         1.0 / FaithCalculatorService.difficultyFactorFor(game.difficulty);
 
@@ -186,7 +187,8 @@ class DaemonComponent extends PositionComponent with HasGameReference<SpiritWorl
     double spiralSpeed = (game.spiritualDynamics.isPrayerAttractionActive
             ? _spiralSpeedPrayer
             : _spiralSpeedNormal) *
-        model.kind.speedFactor;
+        model.kind.speedFactor *
+        (model.wave > 0 ? SpiritWaves.speed(model.wave) : 1.0);
     
     if (_activeEffects.containsKey(PrayerMode.slow)) {
       spiralSpeed *= (0.5 / _upgradeStrength(PrayerMode.slow)).clamp(0.15, 0.5); // Shrink slower

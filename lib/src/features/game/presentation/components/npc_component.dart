@@ -572,6 +572,13 @@ class NPCComponent extends PositionComponent
     return true;
   }
 
+  /// In the invisible world a Christian's gold deepens with how firmly
+  /// they stand (WorldSimulation.baseStability 0 … 0.9: worked-through
+  /// life challenges 🌱, care, church, discipleship) – light gold for a
+  /// new Christian, deep gold for a healed, rooted one.
+  static Color stabilityGold(double stability) =>
+      Color.lerp(Colors.amber[300], Colors.amber[800], (stability / 0.9).clamp(0.0, 1.0))!;
+
   @override
   void render(Canvas canvas) {
     Color bodyColor;
@@ -579,7 +586,11 @@ class NPCComponent extends PositionComponent
     // are almost as open (playtest 2026-11-18: after many 🌊 breakthroughs
     // light blue looked like white). Shaken ones a paler gold.
     if (model.isChristian) {
-      bodyColor = model.isShakenChristian ? Colors.amber[200]! : Colors.amber;
+      bodyColor = model.isShakenChristian
+          ? Colors.amber[200]!
+          : game.isSpiritualWorld
+              ? stabilityGold(game.baseStabilityOf(model))
+              : Colors.amber;
     } else if (model.faith < 0) {
       bodyColor =
           Color.lerp(Colors.red[900]!, Colors.grey, (model.faith + 100) / 100)!;

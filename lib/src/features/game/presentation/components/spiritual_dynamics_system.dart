@@ -5,15 +5,13 @@ import '../../../../core/audio/game_sound.dart';
 import '../../../../core/utils/game_time.dart';
 import '../../../menu/domain/models/difficulty.dart';
 import '../spirit_world_game.dart';
-import '../../domain/models/city_chunk.dart';
-import '../../domain/models/city_cell.dart';
 import '../../domain/models/daemon_kind.dart';
 import '../../domain/models/daemon_model.dart';
 import '../../domain/services/world_simulation.dart';
 import '../../domain/services/daemon_combat_rules.dart';
 import '../../domain/services/spirit_waves.dart';
 import 'daemon_component.dart';
-import 'cell_component.dart';
+import 'stronghold_component.dart';
 
 /// Implements the Game-of-Life-style spiritual dynamics for the invisible world.
 ///
@@ -44,15 +42,6 @@ class SpiritualDynamicsSystem extends Component with HasGameReference<SpiritWorl
 
   // ── Daemon spawning ───────────────────────────────────────────────────────
 
-  static const int _maxDaemonsEasy   = 10;
-  static const int _maxDaemonsNormal = 15;
-  static const int _maxDaemonsHard   = 20;
-
-  /// Spawn chance per tick per strongly-negative region – scales with difficulty.
-  static const double _daemonSpawnChanceEasy   = 0.08;
-  static const double _daemonSpawnChanceNormal = 0.15;
-  static const double _daemonSpawnChanceHard   = 0.28;
-
   /// Initial daemon energy by difficulty (negative; closer to 0 = weaker daemon).
   /// Tripled vs. original values so daemons persist long enough to feel threatening.
   static const double _daemonEnergyEasy   = -180.0;
@@ -69,11 +58,6 @@ class SpiritualDynamicsSystem extends Component with HasGameReference<SpiritWorl
 
   /// How long the prayer-attraction effect lasts (seconds).
   static const double prayerAttractionDuration = 30.0;
-
-  /// Spawn-chance bonus while prayer attraction is active.
-  /// Reduced from 0.40 → 0.20 to keep daemon pressure noticeable but not
-  /// punishing during a prayer session.
-  static const double prayerAttractionSpawnBonus = 0.20;
 
   /// True while the prayer-attraction effect is active.
   bool get isPrayerAttractionActive => _prayerAttractionTimer > 0;
@@ -127,11 +111,13 @@ class SpiritualDynamicsSystem extends Component with HasGameReference<SpiritWorl
   /// Seconds until the next look at what is left of the wave.
   double _waveCheck = 0.0;
 
-  /// On entering: 🌊1 comes at once. Daemons left from earlier belong to
-  /// no wave.
+  /// On entering: 🌊1 comes at once. Only the wave is there (playtest
+  /// 2026-11-26: „🌊1 👹 1/1 – and seven daemons around me“): daemons left
+  /// from an earlier visit go; a possessed person's 👁️ stays – it belongs
+  /// to that person, not to a wave.
   void startWaves() {
-    for (final d in game.world.children.whereType<DaemonComponent>()) {
-      d.model.wave = 0;
+    for (final d in game.world.children.whereType<DaemonComponent>().toList()) {
+      if (d.model.hostNpcId == null) d.removeFromParent();
     }
     waves.start(game.difficulty, _rng);
     _spawnWave();
@@ -171,9 +157,11 @@ class SpiritualDynamicsSystem extends Component with HasGameReference<SpiritWorl
       return;
     }
     final beaten = waves.wave;
+    final bonus = SpiritWaves.skipFactor(waves.skipped);
+    waves.skipped = 0;
     waves.cleared(game.difficulty, _rng);
     _publish(0);
-    game.onWaveCleared(beaten);
+    game.onWaveCleared(beaten, bonus: bonus);
   }
 
   /// Tapping the 🌊 badge (playtest 2026-11-20): in the pause the wave
@@ -193,6 +181,7 @@ class SpiritualDynamicsSystem extends Component with HasGameReference<SpiritWorl
     }
     game.spendFaith(cost);
     // The left-overs keep their wave (and strength) but no longer count.
+    waves.skipped++;
     waves.cleared(game.difficulty, _rng);
     waves.pause = 0;
     _spawnWave();
@@ -213,20 +202,40 @@ class SpiritualDynamicsSystem extends Component with HasGameReference<SpiritWorl
     );
   }
 
-  /// All daemons of the wave at once, spread around the pastor.
+  /// All daemons of the wave at once, spread around the pastor – or, with
+  /// a stronghold close by, out of it: more of them and a tier stronger
+  /// (playtest 2026-11-26, [SpiritWaves.fromFortress]).
   void _spawnWave() {
+    final fort = _nearFortress();
+    if (fort != null) waves.current = SpiritWaves.fromFortress(waves.current, fort.kind);
     final p = game.player.position;
     final n = waves.current.length;
     final turn = _rng.nextDouble() * math.pi * 2;
     for (var i = 0; i < n; i++) {
       final a = turn + i / n * math.pi * 2;
-      final d = 220.0 + _rng.nextDouble() * 100.0;
-      final pos = Vector2(p.x + math.cos(a) * d, p.y + math.sin(a) * d);
+      final Vector2 pos;
+      if (fort != null) {
+        final r = fort.radius + 20 + _rng.nextDouble() * 30;
+        pos = fort.position + Vector2(math.cos(a), math.sin(a)) * r;
+      } else {
+        final d = 220.0 + _rng.nextDouble() * 100.0;
+        pos = Vector2(p.x + math.cos(a) * d, p.y + math.sin(a) * d);
+      }
       final id = 'daemon_wave_${_daemonIdCounter++}';
-      game.world.add(DaemonComponent(
-          _newDaemon(id, pos, kind: waves.current[i], wave: waves.wave)));
+      game.world.add(DaemonComponent(_newDaemon(id, pos,
+          kind: waves.current[i],
+          wave: waves.wave,
+          tierBonus: fort != null ? SpiritWaves.fortressTierBonus : 0)));
     }
     _publish(n);
+  }
+
+  /// The standing stronghold the pastor is near, if any.
+  StrongholdComponent? _nearFortress() {
+    for (final f in game.world.children.whereType<StrongholdComponent>()) {
+      if (!f.fallen && f.near) return f;
+    }
+    return null;
   }
 
   /// The day being simulated, a few chunks per frame.
@@ -248,65 +257,12 @@ class SpiritualDynamicsSystem extends Component with HasGameReference<SpiritWorl
       anchors: game.houseAnchors(),
       tuning: game.worldTuning,
     );
-    // During the 🌊 waves nothing comes from outside – only the wave.
-    if (!game.tutorialCalmSpirit && !game.isSpiritualWorld) {
-      _maybeSpawnDaemons(game.cityChunks);
-    }
   }
 
   void _continueDay() {
     final day = _day;
     if (day == null) return;
     if (day.step(_chunksPerFrame)) _day = null;
-  }
-
-  void _maybeSpawnDaemons(List<CityChunk> chunks) {
-    // Difficulty-scaled daemon cap
-    final maxDaemons = switch (game.difficulty) {
-      Difficulty.easy   => _maxDaemonsEasy,
-      Difficulty.normal => _maxDaemonsNormal,
-      Difficulty.hard   => _maxDaemonsHard,
-    };
-
-    int existingDaemons = game.world.children.whereType<DaemonComponent>().length;
-    if (existingDaemons >= maxDaemons) return;
-
-    // Difficulty-scaled base spawn chance
-    final baseChance = switch (game.difficulty) {
-      Difficulty.easy   => _daemonSpawnChanceEasy,
-      Difficulty.normal => _daemonSpawnChanceNormal,
-      Difficulty.hard   => _daemonSpawnChanceHard,
-    };
-
-    // Spawn chance boosted when the player has recently prayed (Issue #31)
-    final spawnChance = isPrayerAttractionActive
-        ? baseChance * (1 + prayerAttractionSpawnBonus)
-        : baseChance;
-
-    outer:
-    for (final chunk in chunks) {
-      for (int y = 0; y < CityChunk.chunkSize; y += 4) {
-        for (int x = 0; x < CityChunk.chunkSize; x += 4) {
-          if (existingDaemons >= maxDaemons) break outer;
-          final cell = chunk.cells['$x,$y'];
-          if (cell == null) continue;
-          if (cell.spiritualState < -0.8 && _rng.nextDouble() < spawnChance) {
-            _spawnDaemon(cell);
-            existingDaemons++;
-          }
-        }
-      }
-    }
-  }
-
-  void _spawnDaemon(CityCell cell) {
-    final id = 'daemon_${_daemonIdCounter++}';
-    final spawnPos = Vector2(
-      cell.x * CellComponent.cellSize + CellComponent.cellSize / 2,
-      cell.y * CellComponent.cellSize + CellComponent.cellSize / 2,
-    );
-    game.world.add(DaemonComponent(_newDaemon(id, spawnPos)));
-    _log.fine('Spawned daemon $id at (${cell.x}, ${cell.y})');
   }
 
   /// Returns difficulty-scaled initial energy for a newly spawned daemon.
@@ -320,10 +276,12 @@ class SpiritualDynamicsSystem extends Component with HasGameReference<SpiritWorl
   /// grace-delayed power; one in four spawns is a tier weaker, so a fight
   /// always mixes strengths a little.
   /// A daemon of a 🌊 [wave] is weaker in the first waves, stronger later.
-  DaemonModel _newDaemon(String id, Vector2 position, {DaemonKind? kind, String? host, int wave = 0}) {
+  DaemonModel _newDaemon(String id, Vector2 position,
+      {DaemonKind? kind, String? host, int wave = 0, int tierBonus = 0}) {
     final k = kind ?? DaemonKind.randomSpawn(_rng);
     var tier = game.daemonTier;
     if (tier > 1 && _rng.nextDouble() < 0.25) tier--;
+    tier = math.min(3, tier + tierBonus);
     return DaemonModel(
       id: id,
       position: position,
@@ -356,12 +314,6 @@ class SpiritualDynamicsSystem extends Component with HasGameReference<SpiritWorl
   /// While the tutorial fight is due, a new one appears if it got away.
   void _keepTutorialDaemon() {
     if (game.world.children.whereType<DaemonComponent>().isEmpty) spawnTutorialDaemon();
-  }
-
-  /// Spawns a stronghold guard of [kind] at [position] (#125).
-  void spawnGuard(Vector2 position, DaemonKind kind) {
-    final id = 'daemon_guard_${_daemonIdCounter++}';
-    game.world.add(DaemonComponent(_newDaemon(id, position.clone(), kind: kind)));
   }
 
   /// Spawns a 👁️ possessor at [position] that belongs to the possessed NPC

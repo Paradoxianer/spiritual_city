@@ -2,6 +2,7 @@ import 'dart:math';
 
 import '../../../menu/domain/models/difficulty.dart';
 import '../models/daemon_kind.dart';
+import '../models/stronghold_kind.dart';
 
 /// The waves of one visit to the invisible world – second attempt
 /// (playtest 2026-11-15, docs/game_design/daemons_and_combat.md "Notizen
@@ -30,6 +31,22 @@ class SpiritWaves {
   double pause = 0;
 
   static const double pauseSeconds = 6;
+
+  /// Waves skipped (⏩ while one ran) since the last one beaten.
+  int skipped = 0;
+
+  /// Courage pays (playtest 2026-12-05): skipping costs 🙏, forfeits the
+  /// skipped wave's 📖 and leaves its daemons in the field – so the next
+  /// wave beaten gives more 📖, growing ever slower but without a cap (the
+  /// limit is the daemons' strength and speed, [speed]): 1.125, 1.23,
+  /// 1.32, 1.41, 1.49, 1.57 … 1.89 for ten.
+  static double skipFactor(int skipped) =>
+      skipped <= 0 ? 1.0 : 1 + 0.125 * pow(skipped, 0.85);
+
+  /// How fast a daemon of [wave] moves: +2.5 % each wave (🌊5 1.1×, 🌊9
+  /// 1.2×), at most 1.4× from 🌊17 (playtest 2026-12-06: +4 % up to 1.6×
+  /// got fast quickly).
+  static double speed(int wave) => min(1.4, 1 + 0.025 * (wave - 1));
 
   /// The order in which the kinds join: the slow 🪨 first (easy to hit),
   /// then the quick 🐍, from wave 3 the 🦇 that drains faith.
@@ -89,10 +106,22 @@ class SpiritWaves {
     ]..sort((a, b) => a.index.compareTo(b.index));
   }
 
+  /// [plan] coming out of a nearby stronghold of [kind] (playtest
+  /// 2026-11-26): [StrongholdKind.waveExtra] more daemons – 🪨 and 🐍 like
+  /// its old guards – and one tier stronger ([fortressTierBonus]).
+  static List<DaemonKind> fromFortress(List<DaemonKind> plan, StrongholdKind kind) => [
+        ...plan,
+        for (var i = 0; i < kind.waveExtra; i++) i.isEven ? DaemonKind.brute : DaemonKind.lurker,
+      ]..sort((a, b) => a.index.compareTo(b.index));
+
+  /// Tiers a wave out of a stronghold is stronger.
+  static const int fortressTierBonus = 1;
+
   /// On entering: 🌊1 runs at once.
   void start(Difficulty d, Random rng) {
     wave = 1;
     pause = 0;
+    skipped = 0;
     current = plan(1, d, rng);
     next = plan(2, d, rng);
   }

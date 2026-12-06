@@ -214,6 +214,18 @@ class NpcBackstory {
   List<OccurredEvent> get resolvedChallenges =>
       events.where((o) => o.event.isNegative && o.processed).toList();
 
+  /// Share (0 … 1) of this life's wounds worked through – 0 when there were
+  /// none (nothing the pastor helped to heal).
+  double get healedShare {
+    var wounds = 0, healed = 0;
+    for (final o in events) {
+      if (!o.event.isNegative) continue;
+      wounds++;
+      if (o.processed) healed++;
+    }
+    return wounds == 0 ? 0 : healed / wounds;
+  }
+
   /// [workOn] applied to [currentChallenge]; a no-op once [fullyResolved].
   ({bool completed, bool christGrowth}) workOnCurrent(
     String npcId, {
