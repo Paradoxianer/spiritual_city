@@ -132,6 +132,6 @@ abstract final class Discipleship {
 
   static double healedFactor(NpcBackstory b) => 1 + healedBonus * b.healedShare;
 
-  /// Fully healed: their waves get a golden edge, the life story a 💪.
+  /// Fully healed: their life story shows a 💪.
   static bool fullyHealed(NpcBackstory b) => b.healedShare >= 1;
 }

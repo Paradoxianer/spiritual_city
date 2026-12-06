@@ -113,7 +113,6 @@ class DisciplePrayer extends Component with HasGameReference<SpiritWorldGame> {
       color: mode.color.withValues(alpha: 0.7),
       mode: mode,
       source: 'disciple:${c.model.id}',
-      rim: Discipleship.fullyHealed(c.model.backstory) ? const Color(0xFFFFD54F) : null,
     ));
   }
 }

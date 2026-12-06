@@ -207,6 +207,6 @@ Seelsorge kostet viel ❤️ und Zeit, war im Kampf aber nicht zu spüren. Jetzt
 
 - Faktor `1 + 0,5 × (verarbeitete Wunden / alle Wunden)` auf die Wellenstärke (`Discipleship.healedFactor`), also bis **1,5×**. Er wirkt zusätzlich zu den mit 📖 beigebrachten ⚔️-Stufen; ohne beigebrachte Stufe betet ein Christ weiterhin nicht mit.
 - Ein Leben ohne Wunden bekommt keinen Bonus – geheilt wird, was der Pastor mit ihm aufgearbeitet hat.
-- Voll verarbeitet: Wellen mit goldenem Rand, im Lebenslauf die Zeile 🌱🌱🌱➡️💪.
+- Voll verarbeitet: im Lebenslauf die Zeile 🌱🌱🌱➡️💪. Kein eigener Wellenrand: Die Ringfarbe zeigt die Gebetsart des Jüngers, ein goldener Rand würde das überdecken (Playtest 2026-12-06).
 - Bewusst gedeckelt: Bis zu 8 Jünger kämpfen selbstständig mit; unbegrenzt starke Jünger würden die Wellen allein erledigen.
 - Biblisch: Wer getröstet wurde, kann andere trösten (2 Kor 1,4).
