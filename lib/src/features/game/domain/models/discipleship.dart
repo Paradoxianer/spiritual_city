@@ -1,3 +1,4 @@
+import 'npc_backstory.dart';
 import 'npc_model.dart';
 import 'prayer_combat.dart';
 import 'skills.dart';
@@ -120,4 +121,17 @@ abstract final class Discipleship {
   static double strength(CombatModifierSet s) => 6 * s.strength;
   static double speed(CombatModifierSet s) => 70 * s.speed;
   static double duration(CombatModifierSet s) => s.duration;
+
+  // ── 💪 Healed disciples pray stronger ───────────────────────────────────
+
+  /// Extra strength of a disciple whose whole life story was worked
+  /// through (👂 🗣️) – share by share on the way there. Whoever was
+  /// comforted can comfort others (2 Cor 1:4). Capped, because up to
+  /// [maxPraying] disciples fight on their own.
+  static const double healedBonus = 0.5;
+
+  static double healedFactor(NpcBackstory b) => 1 + healedBonus * b.healedShare;
+
+  /// Fully healed: their waves get a golden edge, the life story a 💪.
+  static bool fullyHealed(NpcBackstory b) => b.healedShare >= 1;
 }

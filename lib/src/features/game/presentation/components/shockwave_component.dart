@@ -24,6 +24,10 @@ class ShockwaveComponent extends PositionComponent with HasGameReference<SpiritW
   /// together at a stronghold count (StrongholdKind).
   final String source;
 
+  /// Colour of the leading edge instead of [color] – gold for a fully
+  /// healed disciple (💪).
+  final Color? rim;
+
   /// [source] of a 🌊 breakthrough – it greens the land, but never counts
   /// against a stronghold.
   static const String breakthrough = 'breakthrough';
@@ -59,6 +63,7 @@ class ShockwaveComponent extends PositionComponent with HasGameReference<SpiritW
     required this.color,
     required this.mode,
     this.source = 'pastor',
+    this.rim,
   }) : super(position: position, anchor: Anchor.center, priority: 115);
 
   @override
@@ -175,9 +180,9 @@ class ShockwaveComponent extends PositionComponent with HasGameReference<SpiritW
     
     // Sharper leading edge
     final edgePaint = Paint()
-      ..color = color.withValues(alpha: alpha * 1.5)
+      ..color = (rim ?? color).withValues(alpha: rim == null ? alpha * 1.5 : (alpha * 2.5).clamp(0.0, 1.0))
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0 + (progress * 2.0);
+      ..strokeWidth = (rim == null ? 1.0 : 3.0) + (progress * 2.0);
     canvas.drawCircle(Offset.zero, _currentRadius, edgePaint);
   }
 

@@ -59,6 +59,7 @@ abstract final class LifeTexts {
   static const Tr born = Tr('Geboren', 'Born', es: 'Nació', fr: 'Naissance', pt: 'Nasceu');
   static const Tr hidden = Tr('Mehr erzählt die Person noch nicht', 'They have not told more yet', es: 'Aún no ha contado más', fr: 'N’en a pas encore raconté plus', pt: 'Ainda não contou mais');
   static const Tr resolved = Tr('Mit deiner Hilfe verarbeitet', 'Worked through with your help', es: 'Superado con tu ayuda', fr: 'Surmonté avec ton aide', pt: 'Superado com sua ajuda');
+  static const Tr healed = Tr('Alles verarbeitet – betet in der unsichtbaren Welt stärker', 'Everything worked through – prays stronger in the invisible world', es: 'Todo superado: ora con más fuerza en el mundo invisible', fr: 'Tout est surmonté – prie plus fort dans le monde invisible', pt: 'Tudo superado – ora com mais força no mundo invisível');
   static const Tr converted = Tr('Ist Christ geworden', 'Became a Christian', es: 'Se hizo cristiano', fr: 'Est devenu chrétien', pt: 'Tornou-se cristão');
   static const Tr today = Tr('Heute', 'Today', es: 'Hoy', fr: 'Aujourd’hui', pt: 'Hoje');
   static const Tr current = Tr('darüber sprecht ihr gerade', 'you are talking about this now', es: 'de esto están hablando ahora', fr: 'c’est ce dont vous parlez maintenant', pt: 'é sobre isso que vocês estão conversando');

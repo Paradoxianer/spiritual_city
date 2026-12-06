@@ -107,12 +107,13 @@ class DisciplePrayer extends Component with HasGameReference<SpiritWorldGame> {
     game.world.add(ShockwaveComponent(
       position: c.position.clone(),
       maxRadius: Discipleship.radius(s),
-      strength: Discipleship.strength(s) * factor,
+      strength: Discipleship.strength(s) * factor * Discipleship.healedFactor(c.model.backstory),
       duration: Discipleship.duration(s),
       speed: Discipleship.speed(s),
       color: mode.color.withValues(alpha: 0.7),
       mode: mode,
       source: 'disciple:${c.model.id}',
+      rim: Discipleship.fullyHealed(c.model.backstory) ? const Color(0xFFFFD54F) : null,
     ));
   }
 }

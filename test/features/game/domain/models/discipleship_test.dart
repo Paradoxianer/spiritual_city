@@ -1,6 +1,7 @@
 import 'package:flame/components.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spiritual_city/src/features/game/domain/models/discipleship.dart';
+import 'package:spiritual_city/src/features/game/domain/models/npc_backstory.dart';
 import 'package:spiritual_city/src/features/game/domain/models/npc_model.dart';
 import 'package:spiritual_city/src/features/game/domain/models/prayer_combat.dart';
 import 'package:spiritual_city/src/features/game/domain/models/skills.dart';
@@ -58,5 +59,29 @@ void main() {
     expect(Discipleship.strongest(p), PrayerMode.drain);
     p.getFor(PrayerMode.liberation).strengthLevel = 1;
     expect(Discipleship.strongest(p), PrayerMode.liberation, reason: 'ties: the earlier mode');
+  });
+
+  group('💪 healed disciples pray stronger', () {
+    LifeEvent wound() => kLifeEventCatalog.firstWhere((e) => e.id == 'drugs');
+    LifeEvent joy() => kLifeEventCatalog.firstWhere((e) => e.id == 'first_love');
+
+    test('grows with each wound worked through, up to 1.5×', () {
+      final a = OccurredEvent(event: wound(), phase: LifePhase.childhood);
+      final b = OccurredEvent(event: wound(), phase: LifePhase.youth);
+      final life = NpcBackstory(events: [a, OccurredEvent(event: joy(), phase: LifePhase.youth), b]);
+      expect(Discipleship.healedFactor(life), 1.0);
+      expect(Discipleship.fullyHealed(life), isFalse);
+      a.processed = true;
+      expect(Discipleship.healedFactor(life), 1.25);
+      b.processed = true;
+      expect(Discipleship.healedFactor(life), 1.5);
+      expect(Discipleship.fullyHealed(life), isTrue);
+    });
+
+    test('a life without wounds gets no bonus – nothing was healed', () {
+      final life = NpcBackstory(events: [OccurredEvent(event: joy(), phase: LifePhase.youth)]);
+      expect(Discipleship.healedFactor(life), 1.0);
+      expect(Discipleship.fullyHealed(life), isFalse);
+    });
   });
 }
