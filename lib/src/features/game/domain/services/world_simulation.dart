@@ -71,19 +71,33 @@ abstract final class WorldSimulation {
   /// A neighbour presses from here down (0 at −0.2 … 1 at −1, squared).
   static const double pressFrom = -0.2;
 
-  /// Loss per day per unit of red pressure.
-  static const double redPressure = 0.008;
+  /// Loss per day per unit of red pressure (0.008 until playtest
+  /// 2026-12-09: the border between green and red should be more of a
+  /// fight).
+  static const double redPressure = 0.01;
 
   /// Share of the pressure each green neighbour holds off.
-  static const double greenShield = 0.075;
+  static const double greenShield = 0.07;
 
-  /// Healing per day per green neighbour, from [healNeighbours] on.
-  static const double greenHealing = 0.0004;
+  /// Darkness flows downhill: a neighbour presses only when it is darker
+  /// than the cell by more than this – shallow red of the same depth no
+  /// longer deepens itself (playtest 2026-12-09). Deep red ([deepRed])
+  /// still does: it is the darkness that eats on.
+  static const double pressStep = 0.05;
+
+  /// Healing per day per green neighbour (0.0004 until playtest 2026-12-09:
+  /// enclosed red never shrank): grey and light cells from
+  /// [healNeighbours] green neighbours on, red ones already from
+  /// [redHealNeighbours] – so green that encloses weak red softens it from
+  /// the edge, very slowly (a 5×5 speck of −0.5 in about 3 h of play).
+  static const double greenHealing = 0.0015;
   static const int healNeighbours = 5;
+  static const int redHealNeighbours = 3;
 
-  /// Shallow red heals fully down to [healableTo]; from [deepRed] down only
-  /// prayer frees it.
-  static const double healableTo = -0.3;
+  /// Shallow red heals fully down to [healableTo]; from [deepRed] down it
+  /// does not heal – a deep speck slowly eats into the green around it and
+  /// only prayer frees it.
+  static const double healableTo = -0.45;
   static const double deepRed = -0.7;
 
   /// Decay towards neutral for weakly held cells (|state| < 0.08).
@@ -111,7 +125,7 @@ abstract final class WorldSimulation {
         (1 - greenShield * green) *
         (1 - t.decayReduction) *
         ChristianSupport.fallbackFactor(christians);
-    if (green >= healNeighbours && state < 1) {
+    if (green >= (state < 0 ? redHealNeighbours : healNeighbours) && state < 1) {
       delta += greenHealing * green * healable(state) * t.spreadMultiplier;
     }
     if (state.abs() < 0.08) delta += -state * (1 - decayRate);
@@ -323,7 +337,7 @@ abstract final class WorldSimulation {
                 ? chunk.at(nx, ny)
                 : grid.getCell(cell.x + dx, cell.y + dy);
             if (n == null) continue;
-            pressure += press(n.spiritualState);
+            if (st <= deepRed || n.spiritualState < st - pressStep) pressure += press(n.spiritualState);
             if (n.spiritualState > greenAbove) green++;
           }
           var delta = groundDelta(st,
