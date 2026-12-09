@@ -61,3 +61,21 @@ Bei einer Freiversammlung können sich mehrere Zuhörer auf einmal bekehren (Apg
 ## 5. Gemeinde (#181)
 
 Details zu Rollen und passivem Ertrag siehe `progression_and_unlocks.md`, Abschnitt "Gemeinde". Voraussetzung ist ein zentraler NPC-Zustandsspeicher (#170).
+
+## Nachtrag 2026-12-09 — Kampf an der Grenze zwischen Grün und Rot
+
+Playtest: Umschlossenes Rot blieb für immer, und flache rote Flecken wurden im Grün sogar tiefer. Neu (`WorldSimulation`, nachgerechnet am echten Spielstand, ein Spieltag = 1 min):
+
+- **Dunkelheit fließt bergab:** Ein Nachbar drückt nur, wenn er dunkler ist (`pressStep` 0,05). Flaches Rot gleicher Tiefe vertieft sich nicht mehr selbst. Tiefes Rot (≤ −0,7) schon: Es ist die Dunkelheit, die weiterfrisst.
+- **Grün weicht umschlossenes Rot auf:** Rote Felder heilen schon ab 3 grünen Nachbarn (graue/helle weiter erst ab 5, damit Grün sich nicht von selbst ausbreitet), mit 0,0015 je grünem Nachbarn statt 0,0004. Voll heilbar bis −0,45, ab −0,7 gar nicht.
+- **Rot drückt stärker:** `redPressure` 0,008 → 0,01, `greenShield` 0,075 → 0,07.
+
+| 200 Spieltage (~3 h) | vorher | jetzt |
+|---|---|---|
+| 5×5 Fleck −0,5 in Grün | wächst auf 45 Felder | schrumpft auf 9 |
+| 5×5 Fleck −0,65 in Grün | wächst auf 45 | bleibt 25 |
+| 5×5 Fleck −1 in Grün | wächst auf 45 | wächst auf 45 (ein Ring) |
+| 5×5 Grün in Tiefrot | nach 200 Tagen weg | nach 200 Tagen weg |
+| gerade Front Tiefrot/Grün | ~2 Spalten | ~2 Spalten |
+
+Grenze also bei etwa −0,6: Darüber wird umschlossenes Rot langsam aufgeweicht, darunter frisst es sich langsam ins Grün. Gebet bleibt der Weg gegen tiefes Rot.
