@@ -64,6 +64,9 @@ void main() {
       b.faith = 80;
     }
     final shop = worked.first;
+    // The green prayed free there must survive too (playtest 2026-12-09).
+    final homeCell = g1.grid.getCell((home.x / 32).floor(), (home.y / 32).floor())!;
+    homeCell.spiritualState = 0.95;
     // 🌱 A disciple keeps their gift too.
     final disciple = g1.chunkManager.allNPCModels.first..isConverted = true;
     disciple.discipleProfile.getFor(PrayerMode.rebuke).strengthLevel = 2;
@@ -78,6 +81,8 @@ void main() {
     final d = g3.chunkManager.allNPCModels.firstWhere((n) => n.id == disciple.id);
     expect(d.discipleProfile.getFor(PrayerMode.rebuke).strengthLevel, 2);
     expect(d.isDisciple, isTrue);
+    expect(g3.grid.getCell(homeCell.x, homeCell.y)!.spiritualState, closeTo(0.95, 0.05),
+        reason: 'green kept after saving twice far away');
     for (final b in worked) {
       final back = g3.chunkManager.getBuildingModel(b.buildingId);
       expect(back?.interactionCount, 7, reason: '${b.buildingId} ${b.type}');

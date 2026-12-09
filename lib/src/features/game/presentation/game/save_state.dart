@@ -240,6 +240,18 @@ extension GameSaveState on SpiritWorldGame {
         }
       }
     }
+    // Keep the ground of chunks not generated in this session as it was
+    // saved – otherwise a district prayed green and saved twice from far
+    // away came back in its generated red (playtest 2026-12-09).
+    final generated = {for (final c in grid.getLoadedChunks()) if (c.cells.isNotEmpty) c.id};
+    _savedCellStates?.forEach((key, saved) {
+      final comma = key.indexOf(',');
+      final x = int.tryParse(key.substring(0, comma < 0 ? 0 : comma));
+      final y = int.tryParse(key.substring(comma + 1));
+      if (x == null || y == null) return;
+      final chunk = '${(x / CityChunk.chunkSize).floor()},${(y / CityChunk.chunkSize).floor()}';
+      if (!generated.contains(chunk)) cellStates.putIfAbsent(key, () => saved);
+    });
 
     // ── NPC states ───────────────────────────────────────────────────────────
     // Iterate over NPCComponent instances so we can capture the current
