@@ -128,6 +128,7 @@ class ShockwaveComponent extends PositionComponent with HasGameReference<SpiritW
         final falloff = 1.0 - (dist / maxRadius).clamp(0.0, 1.0);
         daemon.takeDamage(strength * 5.0 * falloff * DaemonCombatRules.spread(_daemonsHit++),
             mode: mode, duration: duration);
+        if (source == 'pastor') game.onDaemonHit(mode);
         _hitIds.add(daemon.model.id);
       }
     }

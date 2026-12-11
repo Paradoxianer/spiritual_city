@@ -674,22 +674,23 @@ class SpiritWorldGame extends FlameGame
   /// Bumped whenever the active lesson changes (HUD chip listens).
   final ValueNotifier<int> lessonNotifier = ValueNotifier(0);
 
+  /// A wave of the pastor hit a daemon: every hit counts for the mastery
+  /// lesson of [mode] (playtest 2026-12-11: "defeat demons you hit with 🫸"
+  /// was hard to follow – 🫸 ⏳ hardly kill).
+  void onDaemonHit(PrayerMode mode) => recordLessonTask(LessonTask.hitWith(mode));
+
   /// The Slow → Drain → Rebuke chain completed on a daemon.
   void onDaemonChain() {
     GameSound.play(Sfx.chain);
     lootPickupMessage.value = '⏳🪫🫸⚡';
   }
 
-  /// A daemon was defeated by prayer (not dissolved on its own): the
-  /// final [mode] and every mode that [helpers] it count for mastery.
-  void onDaemonKilled(DaemonModel daemon, {PrayerMode? mode, Set<PrayerMode> helpers = const {}}) {
+  /// A daemon was defeated by prayer (not dissolved on its own).
+  void onDaemonKilled(DaemonModel daemon) {
     dayStats.daemonsDefeated++;
     tutorialService.onDaemonKilled();
     GameSound.play(Sfx.daemonDefeated, volume: 0.4);
     recordLessonTask(LessonTask.defeatDaemons);
-    for (final m in {if (mode != null) mode, ...helpers}) {
-      recordLessonTask(LessonTask.defeatWith(m));
-    }
     if (daemon.hostNpcId != null) {
       final npc = chunkManager.findNpcModel(daemon.hostNpcId!);
       if (npc != null && npc.possessed) _releaseFromPossession(npc);
@@ -1069,6 +1070,7 @@ class SpiritWorldGame extends FlameGame
       spendFaith(worldToggleCost);
     }
     
+    closeMenu(); // the 🖐️ menu belongs to the visible world
     final wasInSpiritWorld = isSpiritualWorld;
     isSpiritualWorld = !isSpiritualWorld;
     _updateHudVisibility();
