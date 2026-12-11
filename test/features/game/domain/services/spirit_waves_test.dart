@@ -103,6 +103,21 @@ void main() {
     expect(SpiritWaves.skipFactor(10), greaterThan(1.8));
     expect(SpiritWaves.speed(1), 1.0);
     expect(SpiritWaves.speed(9), closeTo(1.12, 1e-9));
-    expect(SpiritWaves.speed(40), 1.3);
+    expect(SpiritWaves.speed(27), closeTo(1.39, 1e-9));
+    expect(SpiritWaves.speed(40), 1.4);
+  });
+
+  // Playtest 2026-12-11: skipping four and beating them all gives more
+  // than beating the five one by one – 📖, breakthrough and openness.
+  test('skipped waves are paid when the next is beaten, with a bonus', () {
+    for (final per in [SpiritWaves.insight, SpiritWaves.breakthroughStrength, SpiritWaves.openness]) {
+      var waited = 0.0;
+      for (var w = 1; w <= 5; w++) {
+        waited += per(w);
+      }
+      expect(SpiritWaves.chain(5, 4, per), closeTo(waited * SpiritWaves.skipFactor(4), 1e-9));
+      expect(SpiritWaves.chain(5, 4, per), greaterThan(waited));
+      expect(SpiritWaves.chain(5, 0, per), per(5));
+    }
   });
 }

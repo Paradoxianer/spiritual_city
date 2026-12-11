@@ -52,9 +52,9 @@ class SpiritWaves {
       skipped <= 0 ? 1.0 : 1 + 0.125 * pow(skipped, 0.85);
 
   /// How fast a daemon of [wave] moves: +1.5 % each wave (🌊5 1.06×, 🌊9
-  /// 1.12×), at most 1.3× from 🌊21 (playtests 2026-12-06 and -11: +4 %
-  /// up to 1.6×, then +2.5 % up to 1.4× still got fast quickly).
-  static double speed(int wave) => min(1.3, 1 + 0.015 * (wave - 1));
+  /// 1.12×), at most 1.4× from 🌊27 (playtests 2026-12-06 and -11: +4 %
+  /// up to 1.6×, then +2.5 % each wave still got fast quickly).
+  static double speed(int wave) => min(1.4, 1 + 0.015 * (wave - 1));
 
   /// The order in which the kinds join: the slow 🪨 first (easy to hit),
   /// then the quick 🐍, from wave 3 the 🦇 that drains faith.
@@ -103,6 +103,19 @@ class SpiritWaves {
 
   /// Faith people in the breakthrough gain – more open for the gospel.
   static double openness(int wave) => 2.0 * wave;
+
+  /// [wave] beaten after [skipped] waves skipped before it: what the
+  /// skipped ones would have given ([per] – 📖, breakthrough strength,
+  /// openness) is paid now too, times [skipFactor] (playtest 2026-12-11:
+  /// skipping four and beating them all must give more than waiting –
+  /// before only the last wave counted, so skipping gave less).
+  static double chain(int wave, int skipped, double Function(int wave) per) {
+    var sum = 0.0;
+    for (var w = max(1, wave - skipped); w <= wave; w++) {
+      sum += per(w);
+    }
+    return sum * skipFactor(skipped);
+  }
 
   /// The daemons of [wave]: one kind in wave 1, two in wave 2, from wave 3
   /// all three – each kind at least once, the rest at random.

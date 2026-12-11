@@ -154,11 +154,11 @@ class SpiritualDynamicsSystem extends Component with HasGameReference<SpiritWorl
       return;
     }
     final beaten = waves.wave;
-    final bonus = SpiritWaves.skipFactor(waves.skipped);
+    final skipped = waves.skipped;
     waves.skipped = 0;
     waves.cleared(game.difficulty, _rng);
     _publish(0);
-    game.onWaveCleared(beaten, bonus: bonus);
+    game.onWaveCleared(beaten, skipped: skipped);
   }
 
   /// Tapping the 🌊 badge (playtest 2026-11-20): in the pause the wave

@@ -15,9 +15,10 @@ abstract final class OpenAirHarvest {
 
   /// Chance for each ready listener: the pastor's faith × the Christians
   /// praying along (20 % alone, +3 % each, at most 90 %) – 340 🙏 and 20
-  /// Christians ≈ 68 %, 100 🙏 ≈ 20 %.
-  static double chance(double pastorFaith, int christians) =>
-      (pastorFaith / fullFaith).clamp(0.0, 1.0) * min(0.9, 0.2 + 0.03 * christians);
+  /// Christians ≈ 68 %, 100 🙏 ≈ 20 %. [practised]: the 📖 practice
+  /// multiplier (1.0 … 1.5) – still at most 90 %.
+  static double chance(double pastorFaith, int christians, {double practised = 1.0}) =>
+      min(0.9, (pastorFaith / fullFaith).clamp(0.0, 1.0) * min(0.9, 0.2 + 0.03 * christians) * practised);
 
   /// Share of a talk's 📖 per conversion – a meeting must not become a
   /// wisdom machine.
