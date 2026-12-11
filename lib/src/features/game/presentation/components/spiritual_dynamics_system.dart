@@ -148,10 +148,7 @@ class SpiritualDynamicsSystem extends Component with HasGameReference<SpiritWorl
     _waveCheck -= dt;
     if (_waveCheck > 0) return;
     _waveCheck = 0.5;
-    final left = game.world.children
-        .whereType<DaemonComponent>()
-        .where((d) => d.model.wave == waves.wave && !d.model.dissolved)
-        .length;
+    final left = _waveDaemonsLeft();
     if (left > 0) {
       _publish(left);
       return;
@@ -180,14 +177,23 @@ class SpiritualDynamicsSystem extends Component with HasGameReference<SpiritWorl
       return;
     }
     game.spendFaith(cost);
-    // The left-overs keep their wave (and strength) but no longer count.
+    // The left-overs keep their strength and join the next wave.
+    final carried = _waveDaemonsLeft();
     waves.skipped++;
     waves.cleared(game.difficulty, _rng);
+    waves.carried = carried;
     waves.pause = 0;
     _spawnWave();
     game.onWaveStarted(waves.wave);
     _waveCheck = 0.0;
   }
+
+  /// Wave daemons still fighting – the running wave's and the ones carried
+  /// over from skipped waves (a beaten wave leaves none).
+  int _waveDaemonsLeft() => game.world.children
+      .whereType<DaemonComponent>()
+      .where((d) => d.model.wave > 0 && !d.model.dissolved)
+      .length;
 
   /// Tells the HUD: while a wave runs the next one is the preview, in the
   /// pause the one coming.
@@ -196,7 +202,7 @@ class SpiritualDynamicsSystem extends Component with HasGameReference<SpiritWorl
     game.waveStatus.value = WaveStatus(
       waves.wave,
       left,
-      waves.current.length,
+      waves.total,
       pausing ? waves.current : waves.next,
       pausing ? waves.pause.ceil() : 0,
     );

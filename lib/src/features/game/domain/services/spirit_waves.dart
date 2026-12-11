@@ -35,6 +35,14 @@ class SpiritWaves {
   /// Waves skipped (⏩ while one ran) since the last one beaten.
   int skipped = 0;
 
+  /// Daemons of skipped waves still in the field when the next came: they
+  /// join [wave] – it is beaten when they are gone too, and `👹 7/12`
+  /// counts them (playtest 2026-12-11: 7/7 although more were there).
+  int carried = 0;
+
+  /// All daemons [wave] has to beat.
+  int get total => current.length + carried;
+
   /// Courage pays (playtest 2026-12-05): skipping costs 🙏, forfeits the
   /// skipped wave's 📖 and leaves its daemons in the field – so the next
   /// wave beaten gives more 📖, growing ever slower but without a cap (the
@@ -43,10 +51,10 @@ class SpiritWaves {
   static double skipFactor(int skipped) =>
       skipped <= 0 ? 1.0 : 1 + 0.125 * pow(skipped, 0.85);
 
-  /// How fast a daemon of [wave] moves: +2.5 % each wave (🌊5 1.1×, 🌊9
-  /// 1.2×), at most 1.4× from 🌊17 (playtest 2026-12-06: +4 % up to 1.6×
-  /// got fast quickly).
-  static double speed(int wave) => min(1.4, 1 + 0.025 * (wave - 1));
+  /// How fast a daemon of [wave] moves: +1.5 % each wave (🌊5 1.06×, 🌊9
+  /// 1.12×), at most 1.3× from 🌊21 (playtests 2026-12-06 and -11: +4 %
+  /// up to 1.6×, then +2.5 % up to 1.4× still got fast quickly).
+  static double speed(int wave) => min(1.3, 1 + 0.015 * (wave - 1));
 
   /// The order in which the kinds join: the slow 🪨 first (easy to hit),
   /// then the quick 🐍, from wave 3 the 🦇 that drains faith.
@@ -122,6 +130,7 @@ class SpiritWaves {
     wave = 1;
     pause = 0;
     skipped = 0;
+    carried = 0;
     current = plan(1, d, rng);
     next = plan(2, d, rng);
   }
@@ -130,6 +139,7 @@ class SpiritWaves {
   void cleared(Difficulty d, Random rng) {
     wave++;
     pause = pauseSeconds;
+    carried = 0;
     current = next;
     next = plan(wave + 1, d, rng);
   }

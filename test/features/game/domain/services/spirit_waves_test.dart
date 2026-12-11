@@ -102,7 +102,7 @@ void main() {
     }
     expect(SpiritWaves.skipFactor(10), greaterThan(1.8));
     expect(SpiritWaves.speed(1), 1.0);
-    expect(SpiritWaves.speed(9), closeTo(1.2, 1e-9));
-    expect(SpiritWaves.speed(40), 1.4);
+    expect(SpiritWaves.speed(9), closeTo(1.12, 1e-9));
+    expect(SpiritWaves.speed(40), 1.3);
   });
 }
