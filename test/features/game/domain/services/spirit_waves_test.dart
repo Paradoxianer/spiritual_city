@@ -120,4 +120,19 @@ void main() {
       expect(SpiritWaves.chain(5, 0, per), per(5));
     }
   });
+
+  // Playtest 2026-12-11: letting the daemons strike you must not pay the
+  // full wave – only what was defeated in prayer counts.
+  test('the wave pays the share of its strength defeated in prayer', () {
+    final w = SpiritWaves();
+    expect(w.defeatedShare, 1.0, reason: 'nothing spawned (tutorial)');
+    w.spawnedEnergy = 300;
+    w.defeatedEnergy = 100;
+    expect(w.defeatedShare, closeTo(1 / 3, 1e-9));
+    w.defeatedEnergy = 400;
+    expect(w.defeatedShare, 1.0);
+    w.resetEnergy();
+    expect(w.spawnedEnergy, 0);
+    expect(w.defeatedEnergy, 0);
+  });
 }

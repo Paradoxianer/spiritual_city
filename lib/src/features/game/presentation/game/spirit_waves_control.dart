@@ -13,14 +13,16 @@ extension GameSpiritWaves on SpiritWorldGame {
   }
 
   /// [skipped]: waves skipped before – they are paid now, with a bonus
-  /// ([SpiritWaves.chain]).
-  void onWaveCleared(int wave, {int skipped = 0}) {
+  /// ([SpiritWaves.chain]). [share]: how much of their strength was
+  /// defeated in prayer – the 📖 and the breakthrough's strength and
+  /// openness follow it ([SpiritWaves.defeatedShare]).
+  void onWaveCleared(int wave, {int skipped = 0, double share = 1.0}) {
     final r = SpiritWaves.breakthroughCells(wave) * CellComponent.cellSize;
     final center = player.position.clone();
     world.add(ShockwaveComponent(
       position: center,
       maxRadius: r,
-      strength: SpiritWaves.chain(wave, skipped, SpiritWaves.breakthroughStrength),
+      strength: SpiritWaves.chain(wave, skipped, SpiritWaves.breakthroughStrength) * share,
       duration: 2,
       speed: r / 2.5,
       color: const Color(0xFF66BB6A),
@@ -29,13 +31,13 @@ extension GameSpiritWaves on SpiritWorldGame {
     ));
     // The people it reaches are more open for the gospel.
     final r2 = r * r;
-    final open = SpiritWaves.chain(wave, skipped, SpiritWaves.openness);
+    final open = SpiritWaves.chain(wave, skipped, SpiritWaves.openness) * share;
     for (final c in chunkManager.allActiveNPCs) {
       final m = c.model;
       if (m.isConverted || c.position.distanceToSquared(center) > r2) continue;
       m.faith = min(100.0, m.faith + open);
     }
-    final wisdom = SpiritWaves.chain(wave, skipped, SpiritWaves.insight);
+    final wisdom = SpiritWaves.chain(wave, skipped, SpiritWaves.insight) * share;
     progress.addInsight(wisdom);
     lootPickupMessage.value = '🌊$wave ✅ 📖+${wisdom.toStringAsFixed(2).replaceFirst(RegExp(r'0$'), '')}';
     GameSound.play(Sfx.awakening, volume: 0.6);

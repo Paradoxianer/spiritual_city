@@ -691,6 +691,7 @@ class SpiritWorldGame extends FlameGame
     tutorialService.onDaemonKilled();
     GameSound.play(Sfx.daemonDefeated, volume: 0.4);
     recordLessonTask(LessonTask.defeatDaemons);
+    if (daemon.wave > 0) spiritualDynamics.waves.defeatedEnergy += daemon.initialEnergy.abs();
     if (daemon.hostNpcId != null) {
       final npc = chunkManager.findNpcModel(daemon.hostNpcId!);
       if (npc != null && npc.possessed) _releaseFromPossession(npc);

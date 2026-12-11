@@ -155,10 +155,12 @@ class SpiritualDynamicsSystem extends Component with HasGameReference<SpiritWorl
     }
     final beaten = waves.wave;
     final skipped = waves.skipped;
+    final share = waves.defeatedShare;
     waves.skipped = 0;
+    waves.resetEnergy();
     waves.cleared(game.difficulty, _rng);
     _publish(0);
-    game.onWaveCleared(beaten, skipped: skipped);
+    game.onWaveCleared(beaten, skipped: skipped, share: share);
   }
 
   /// Tapping the 🌊 badge (playtest 2026-11-20): in the pause the wave
@@ -228,10 +230,12 @@ class SpiritualDynamicsSystem extends Component with HasGameReference<SpiritWorl
         pos = Vector2(p.x + math.cos(a) * d, p.y + math.sin(a) * d);
       }
       final id = 'daemon_wave_${_daemonIdCounter++}';
-      game.world.add(DaemonComponent(_newDaemon(id, pos,
+      final model = _newDaemon(id, pos,
           kind: waves.current[i],
           wave: waves.wave,
-          tierBonus: fort != null ? SpiritWaves.fortressTierBonus : 0)));
+          tierBonus: fort != null ? SpiritWaves.fortressTierBonus : 0);
+      waves.spawnedEnergy += model.initialEnergy.abs();
+      game.world.add(DaemonComponent(model));
     }
     _publish(n);
   }

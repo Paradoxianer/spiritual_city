@@ -43,6 +43,23 @@ class SpiritWaves {
   /// All daemons [wave] has to beat.
   int get total => current.length + carried;
 
+  /// Strength (initial energy) of the wave daemons since the last wave
+  /// beaten, and how much of it was defeated in prayer – a daemon that
+  /// strikes the pastor is gone too, but earns nothing (playtest
+  /// 2026-12-11: letting them hit you still paid the full wave).
+  double spawnedEnergy = 0;
+  double defeatedEnergy = 0;
+
+  /// Share of the wave's strength defeated in prayer (0 … 1).
+  double get defeatedShare =>
+      spawnedEnergy <= 0 ? 1.0 : (defeatedEnergy / spawnedEnergy).clamp(0.0, 1.0);
+
+  /// The wave is paid: count afresh.
+  void resetEnergy() {
+    spawnedEnergy = 0;
+    defeatedEnergy = 0;
+  }
+
   /// Courage pays (playtest 2026-12-05): skipping costs 🙏, forfeits the
   /// skipped wave's 📖 and leaves its daemons in the field – so the next
   /// wave beaten gives more 📖, growing ever slower but without a cap (the
@@ -144,6 +161,7 @@ class SpiritWaves {
     pause = 0;
     skipped = 0;
     carried = 0;
+    resetEnergy();
     current = plan(1, d, rng);
     next = plan(2, d, rng);
   }
