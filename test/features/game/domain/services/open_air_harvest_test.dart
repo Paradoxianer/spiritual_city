@@ -16,6 +16,9 @@ void main() {
     expect(OpenAirHarvest.chance(340, 20), closeTo(0.68, 0.001));
     expect(OpenAirHarvest.chance(100, 20), lessThan(OpenAirHarvest.chance(340, 20)));
     expect(OpenAirHarvest.chance(340, 0), lessThan(OpenAirHarvest.chance(340, 20)));
+    // Practice 📖 helps (playtest 2026-12-11), still at most 90 %.
+    expect(OpenAirHarvest.chance(340, 20, practised: 1.2), closeTo(0.816, 0.001));
+    expect(OpenAirHarvest.chance(400, 30, practised: 1.5), 0.9);
     expect(OpenAirHarvest.chance(1000, 1000), 0.9);
   });
 }

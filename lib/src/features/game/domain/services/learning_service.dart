@@ -17,18 +17,19 @@ enum LessonTask {
   /// ⛪ services held in a church.
   service('⛪'),
 
-  /// 👹 defeated with one particular prayer mode (mastery lessons).
-  defeatLiberation('🕊️👹'),
-  defeatRebuke('🫸👹'),
-  defeatSlow('⏳👹'),
-  defeatDrain('🪫👹');
+  /// 👹 hit by a wave of one particular prayer mode (mastery lessons):
+  /// every wave that reaches a daemon counts once.
+  hitLiberation('🕊️👹'),
+  hitRebuke('🫸👹'),
+  hitSlow('⏳👹'),
+  hitDrain('🪫👹');
 
   /// The mastery task of [mode].
-  static LessonTask defeatWith(PrayerMode mode) => switch (mode) {
-        PrayerMode.liberation => defeatLiberation,
-        PrayerMode.rebuke => defeatRebuke,
-        PrayerMode.slow => defeatSlow,
-        PrayerMode.drain => defeatDrain,
+  static LessonTask hitWith(PrayerMode mode) => switch (mode) {
+        PrayerMode.liberation => hitLiberation,
+        PrayerMode.rebuke => hitRebuke,
+        PrayerMode.slow => hitSlow,
+        PrayerMode.drain => hitDrain,
       };
 
   final String emoji;
@@ -198,16 +199,20 @@ abstract final class Lessons {
     PrayerMode.drain: 'Lk 10,19',
   };
 
+  /// 👹 hits per mastery step (was 10 defeats – a daemon takes several
+  /// waves, and one wave can hit several daemons).
+  static const int hitsPerStage = 30;
+
   /// The mastery lesson of [mode] after [stage] passed ones – an endless
   /// chain: each lifts the upgrade cap one step ([CombatAbilities.capFor])
-  /// and asks for more (10, 20, 30 … 👹 with this prayer).
+  /// and asks for more (30, 60, 90 … 👹 hit with this prayer).
   static Lesson mastery(PrayerMode mode, int stage) {
     final needs = CombatAbilities.modeSkill(mode);
     return Lesson(
       skill: CombatAbilities.masteryKey(mode),
       mentorAt: _masteryMentors[mode]!,
-      task: LessonTask.defeatWith(mode),
-      count: 10 * (stage + 1),
+      task: LessonTask.hitWith(mode),
+      count: hitsPerStage * (stage + 1),
       reference: _masteryReference[mode]!,
       verse: 'lesson.mastery.${mode.id}.verse',
       unlocks: '${mode.icon}${CombatAbilities.stars(stage + 1)} ➡️ 🔓${CombatAbilities.capFor(stage + 1)}',
