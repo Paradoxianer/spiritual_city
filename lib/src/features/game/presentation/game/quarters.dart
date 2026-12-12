@@ -8,6 +8,32 @@ part of '../spirit_world_game.dart';
 const String officerFigure = 'assets/images/officer_front_16px.png';
 
 extension GameQuarters on SpiritWorldGame {
+  /// Not a Christian yet and among the last few of their neighbourhood
+  /// ([Awakening.lastSeekers] or fewer left) – marked on both maps.
+  bool isLastSeeker(NPCModel npc) {
+    if (npc.isChristian) return false;
+    const cs = CellComponent.cellSize;
+    final q = Quarter.ofCell((npc.homePosition.x / cs).floor(), (npc.homePosition.y / cs).floor());
+    return (openPeople[q.key] ?? Awakening.lastSeekers + 1) <= Awakening.lastSeekers;
+  }
+
+  /// The closest of the [isLastSeeker]s in the whole city (playtest
+  /// 2026-12-12: everything green, four times through the city, and the
+  /// last seven not found) – the minimap points to them.
+  Vector2? get nearestLastSeeker {
+    Vector2? best;
+    var bestD = double.infinity;
+    for (final c in chunkManager.allActiveNPCs) {
+      if (!isLastSeeker(c.model)) continue;
+      final d = c.position.distanceToSquared(player.position);
+      if (d < bestD) {
+        bestD = d;
+        best = c.position;
+      }
+    }
+    return best;
+  }
+
   Quarter get currentQuarter => Quarter.ofCell(
         (player.position.x / CellComponent.cellSize).floor(),
         (player.position.y / CellComponent.cellSize).floor(),
