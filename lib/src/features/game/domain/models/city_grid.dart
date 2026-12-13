@@ -3,6 +3,10 @@ import 'city_cell.dart';
 import 'cell_object.dart';
 
 class CityGrid {
+  /// Cells walkable whatever lies there – the 🌉 bridge over the river
+  /// once the city is won.
+  bool Function(int x, int y)? isOpen;
+
   final Map<String, CityChunk> _chunks = {};
 
   /// The same chunks under an int key – [getCell] is called hundreds of
@@ -31,6 +35,7 @@ class CityGrid {
   /// Checks if a world position is walkable.
   /// Buildings and deep water are blockers.
   bool isWalkable(int worldX, int worldY) {
+    if (isOpen != null && isOpen!(worldX, worldY)) return true;
     final cell = getCell(worldX, worldY);
     if (cell == null) return true; // Assume walkable if not yet loaded/generated
 

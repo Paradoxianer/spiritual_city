@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'core/di/service_locator.dart';
+import 'features/game/domain/services/city_crossing.dart';
 import 'features/game/presentation/game_screen.dart';
 import 'features/menu/domain/menu_service.dart';
 import 'features/menu/presentation/difficulty_selector.dart';
@@ -38,6 +39,8 @@ final _router = GoRouter(
       path: '/difficulty',
       builder: (context, state) => DifficultySelector(
         menuService: getIt<MenuService>(),
+        // 🌉 Coming over the bridge: the pastor goes along.
+        crossing: state.extra is BridgeCrossing ? state.extra as BridgeCrossing : null,
       ),
     ),
     GoRoute(
@@ -64,7 +67,11 @@ final _router = GoRouter(
       builder: (context, state) {
         final extra = state.extra;
         if (extra is GameSave) {
-          return GameScreen(difficulty: extra.difficulty, gameSave: extra);
+          // Keyed by the save: 🌉 over the bridge (or a new game) from a
+          // running game goes to /game again – without the key Flutter
+          // kept the old GameScreen and nothing happened (playtest
+          // 2026-12-13).
+          return GameScreen(key: ValueKey(extra.id), difficulty: extra.difficulty, gameSave: extra);
         }
         final difficulty = extra as Difficulty? ?? Difficulty.normal;
         return GameScreen(difficulty: difficulty);

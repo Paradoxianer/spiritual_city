@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/i18n/app_strings.dart';
 import '../../game/domain/city_generation/city_layout.dart';
+import '../../game/domain/services/city_crossing.dart';
+import '../../game/presentation/spirit_world_game.dart';
 import '../domain/menu_service.dart';
 import '../domain/models/city_size.dart';
 import 'widgets/menu_button.dart';
@@ -15,7 +17,11 @@ final _random = Random();
 class DifficultySelector extends StatefulWidget {
   final MenuService menuService;
 
-  const DifficultySelector({super.key, required this.menuService});
+  /// 🌉 Over the bridge from a won city (playtest 2026-12-13): the pastor
+  /// comes along; the next size and the old difficulty are offered.
+  final BridgeCrossing? crossing;
+
+  const DifficultySelector({super.key, required this.menuService, this.crossing});
 
   @override
   State<DifficultySelector> createState() => _DifficultySelectorState();
@@ -26,7 +32,7 @@ class _DifficultySelectorState extends State<DifficultySelector> {
   bool _isStarting = false;
 
   /// The size of the new city (playtest 2026-11-13).
-  CitySize _size = CitySize.standard;
+  late CitySize _size = widget.crossing?.next ?? CitySize.standard;
 
   @override
   void dispose() {
@@ -48,7 +54,8 @@ class _DifficultySelectorState extends State<DifficultySelector> {
       await widget.menuService.setDifficulty(difficulty);
       final seed = _resolveSeed();
       final now = DateTime.now();
-      final name = _buildDefaultSaveName(now);
+      final crossing = widget.crossing;
+      final name = _buildDefaultSaveName(now) + (crossing != null ? ' ${_size.emoji}' : '');
       final save = GameSave(
         id: now.millisecondsSinceEpoch.toString(),
         name: name,
@@ -56,6 +63,10 @@ class _DifficultySelectorState extends State<DifficultySelector> {
         difficulty: difficulty,
         seed: seed,
         citySize: _size,
+        gameState: crossing == null
+            ? const {}
+            : CityCrossing.startState(crossing.progress,
+                schemaVersion: SpiritWorldGame.kSaveDataVersion, worldSeed: seed),
       );
       await widget.menuService.writeSave(save);
       if (mounted) context.go('/game', extra: save);
@@ -113,6 +124,8 @@ class _DifficultySelectorState extends State<DifficultySelector> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const SizedBox(height: 16),
+                  if (widget.crossing != null)
+                    const Text('🌉 ➡️ 🏙️', style: TextStyle(fontSize: 34)),
                   Text(
                     AppStrings.get('difficulty.title'),
                     style: const TextStyle(
@@ -128,6 +141,7 @@ class _DifficultySelectorState extends State<DifficultySelector> {
                     icon: '☁️',
                     onTap: () => _startGame(Difficulty.easy),
                     isLoading: _isStarting,
+                    highlighted: widget.crossing?.difficulty == Difficulty.easy,
                   ),
                   const SizedBox(height: 10),
                   _DifficultyCard(
@@ -135,6 +149,7 @@ class _DifficultySelectorState extends State<DifficultySelector> {
                     icon: '⚔️',
                     onTap: () => _startGame(Difficulty.normal),
                     isLoading: _isStarting,
+                    highlighted: widget.crossing?.difficulty == Difficulty.normal,
                   ),
                   const SizedBox(height: 10),
                   _DifficultyCard(
@@ -142,6 +157,7 @@ class _DifficultySelectorState extends State<DifficultySelector> {
                     icon: '🔥',
                     onTap: () => _startGame(Difficulty.hard),
                     isLoading: _isStarting,
+                    highlighted: widget.crossing?.difficulty == Difficulty.hard,
                   ),
                   const SizedBox(height: 20),
                   // The city: its size and its seed – together they make
@@ -203,11 +219,15 @@ class _DifficultyCard extends StatelessWidget {
   final VoidCallback onTap;
   final bool isLoading;
 
+  /// The difficulty played so far (🌉 over the bridge).
+  final bool highlighted;
+
   const _DifficultyCard({
     required this.difficulty,
     required this.icon,
     required this.onTap,
     required this.isLoading,
+    this.highlighted = false,
   });
 
   @override
@@ -236,8 +256,8 @@ class _DifficultyCard extends StatelessWidget {
           color: Colors.blueGrey.shade900.withAlpha(220),
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-            color: Colors.blueGrey.shade700,
-            width: 1,
+            color: highlighted ? Colors.amber : Colors.blueGrey.shade700,
+            width: highlighted ? 2 : 1,
           ),
         ),
         child: Row(
