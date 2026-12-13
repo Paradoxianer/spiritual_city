@@ -204,7 +204,8 @@ class NPCComponent extends PositionComponent
       if (type == 'counsel') game.recordLessonTask(LessonTask.counsel);
       if (type == 'pray') game.recordLessonTask(LessonTask.pray);
       // A life-story challenge fully worked through (it pays insight).
-      if ((type == 'lifetalk' || healer != null) && r.insightDelta > 0) {
+      // 👂 counselling can come to it by chance too.
+      if ((type == 'lifetalk' || type == 'counsel' || healer != null) && r.insightDelta > 0) {
         game.dayStats.storiesHealed++;
         game.progress.church.recordHealed(model);
       }

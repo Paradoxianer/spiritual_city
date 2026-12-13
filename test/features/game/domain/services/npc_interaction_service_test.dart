@@ -99,6 +99,25 @@ void main() {
       expect(before.workProgress, 2);
     });
 
+    // Playtest 2026-12-13: when someone listens, people bring up what
+    // weighs on them – 👂 sometimes works on the life challenge too.
+    test('👂 now and then comes to the current life challenge', () {
+      var hits = 0, runs = 0;
+      for (var i = 0; i < 500 && runs < 200; i++) {
+        final n = _npc('ct_$i');
+        final c = n.backstory.currentChallenge;
+        if (c == null) continue;
+        runs++;
+        final r = _run('counsel', n, seed: i);
+        if (c.workProgress > 0) {
+          hits++;
+          expect(r.reaction, startsWith('👂${c.event.glyph}'));
+        }
+      }
+      expect(runs, 200);
+      expect(hits / runs, closeTo(NpcInteractionService.counselTopicChance, 0.1));
+    });
+
     test('🗣️ costs 5🙏 and 2❤️', () {
       for (var i = 0; i < 500; i++) {
         final n = _npc('lc_$i');
