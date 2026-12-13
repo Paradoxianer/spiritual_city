@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'core/di/service_locator.dart';
+import 'features/game/domain/services/city_crossing.dart';
 import 'features/game/presentation/game_screen.dart';
 import 'features/menu/domain/menu_service.dart';
 import 'features/menu/presentation/difficulty_selector.dart';
@@ -38,6 +39,8 @@ final _router = GoRouter(
       path: '/difficulty',
       builder: (context, state) => DifficultySelector(
         menuService: getIt<MenuService>(),
+        // 🌉 Coming over the bridge: the pastor goes along.
+        crossing: state.extra is BridgeCrossing ? state.extra as BridgeCrossing : null,
       ),
     ),
     GoRoute(

@@ -1,4 +1,20 @@
 import '../../../menu/domain/models/city_size.dart';
+import '../../../menu/domain/models/difficulty.dart';
+
+/// The pastor on the 🌉 bridge (playtest 2026-12-13): what goes along to
+/// the choice of the next city – size and difficulty are offered as they
+/// were, the next size up.
+class BridgeCrossing {
+  /// The saved `PlayerProgress` json of the won city.
+  final Map<String, dynamic> progress;
+  final CitySize from;
+  final Difficulty difficulty;
+
+  const BridgeCrossing({required this.progress, required this.from, required this.difficulty});
+
+  /// The size offered first.
+  CitySize get next => CityCrossing.next(from);
+}
 
 /// 🌉 Over the bridge into the next, bigger city once this one is won
 /// (playtest 2026-11-21, core_loop_and_retention.md §3): the pastor comes

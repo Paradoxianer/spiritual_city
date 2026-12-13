@@ -238,6 +238,9 @@ class _CityMapPainter extends CustomPainter {
     final home = game.pastorhousePosition.value;
     _emojiAt(canvas, '🏠', home != null ? toMap(home) * _s : _cell(CityLayout.current.pastorHouseCell.$1, CityLayout.current.pastorHouseCell.$2), emojiSize * 1.5);
 
+    final bridge = game.bridgeTarget;
+    if (bridge != null) _emojiAt(canvas, '🌉', toMap(bridge) * _s, emojiSize * 1.8);
+
     final target = game.trackedTargetPosition;
     if (target != null) _emojiAt(canvas, '📍', toMap(target) * _s - Offset(0, emojiSize), emojiSize * 1.8);
 

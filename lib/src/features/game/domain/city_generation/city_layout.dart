@@ -116,6 +116,36 @@ class CityLayout {
     return cx * cx + cy * cy <= edge * edge;
   }
 
+  /// Rows of the 🌉 bridge, around the pastor's boulevard.
+  static const int bridgeHalfWidth = 1;
+
+  /// Cells beyond the edge the bridge reaches: over the forest and the
+  /// river ([isBorderRiver]) to the far bank.
+  static const int bridgeReach = 7;
+
+  /// From here on the pastor is over the river – on to the next city.
+  static const int bridgeCrossAt = 6;
+
+  /// The 🌉 bridge out of the city once it is won (playtest 2026-12-13):
+  /// east along the pastor's boulevard, from the last cell of the city
+  /// over the forest and the river. Columns (x) and its middle row (y).
+  late final ({int fromX, int toX, int y}) bridge = () {
+    final (sx, y) = spawnCell;
+    var x = sx;
+    while (containsCell(x, y)) {
+      x++;
+    }
+    var end = x;
+    while (edgeDistance(end + 1, y) <= bridgeReach && end - x < Quarter.sizeCells) {
+      end++;
+    }
+    return (fromX: x, toX: end, y: y);
+  }();
+
+  /// The cell is part of the bridge.
+  bool isBridge(int x, int y) =>
+      x >= bridge.fromX && x <= bridge.toX && (y - bridge.y).abs() <= bridgeHalfWidth;
+
   /// Half the side of the city map in cells (a multiple of 4).
   int get mapRadius => ((outskirtsRadius + ringNoiseAmp + 30) / 4).ceil() * 4;
 }

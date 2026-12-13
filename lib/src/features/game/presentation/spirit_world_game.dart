@@ -74,6 +74,7 @@ import 'components/shockwave_component.dart';
 import '../domain/services/spirit_waves.dart';
 import 'components/player_component.dart';
 import 'components/radial_menu.dart';
+import 'components/bridge_component.dart';
 import 'components/spiritual_dynamics_system.dart';
 import 'game_screen.dart';
 
@@ -223,6 +224,39 @@ class SpiritWorldGame extends FlameGame
   /// cells positive).  Set to true at most once per session to prevent
   /// double-triggering.  Flutter overlays listen to this to show the win screen.
   final ValueNotifier<bool> isWon = ValueNotifier(false);
+
+  /// 🌉 The bridge out of the won city is there ([CityLayout.bridge]).
+  bool bridgeOpen = false;
+
+  /// The pastor walked over the bridge – the game screen takes them on to
+  /// the next city.
+  final ValueNotifier<bool> bridgeCrossed = ValueNotifier(false);
+
+  /// The far end of the bridge, once it is there – the maps point to it.
+  Vector2? get bridgeTarget {
+    if (!bridgeOpen) return null;
+    final b = CityLayout.current.bridge;
+    const cs = CellComponent.cellSize;
+    return Vector2((b.toX - 1) * cs, (b.y + 0.5) * cs);
+  }
+
+  void _openBridge() {
+    if (bridgeOpen) return;
+    bridgeOpen = true;
+    final layout = CityLayout.current;
+    grid.isOpen = layout.isBridge;
+    world.add(BridgeComponent(layout));
+  }
+
+  void _checkBridge() {
+    if (!bridgeOpen || bridgeCrossed.value || isSpiritualWorld) return;
+    const cs = CellComponent.cellSize;
+    final gx = (player.position.x / cs).floor(), gy = (player.position.y / cs).floor();
+    final layout = CityLayout.current;
+    if (layout.isBridge(gx, gy) && layout.edgeDistance(gx, gy) >= CityLayout.bridgeCrossAt) {
+      bridgeCrossed.value = true;
+    }
+  }
 
   /// Guards against re-triggering the win screen a second time.
   bool _winTriggered = false;
@@ -1416,6 +1450,7 @@ class SpiritWorldGame extends FlameGame
       _updateNearestInteractable();
       _updatePassiveResources(dt);
       _updateStreetLabel();
+      _checkBridge();
       if (isSpiritualWorld) _updateHudVisibility(); // Dynamic dock update
       // Tick influence effects (decay / reversal of timed AoE events).
       influenceService.update(dt, grid);
@@ -1644,6 +1679,7 @@ class SpiritWorldGame extends FlameGame
     conversionToastMessage.dispose();
     isFainting.dispose();
     isWon.dispose();
+    bridgeCrossed.dispose();
     quarterCelebration.dispose();
     spiritMapImage.value?.dispose();
     spiritMapImage.dispose();
@@ -1696,6 +1732,7 @@ class SpiritWorldGame extends FlameGame
     if (!quarters.every((q) => progress.christianQuarters.contains(q.key))) return;
     _winTriggered = true;
     sessionPlayTime = DateTime.now().difference(_sessionStartTime);
+    _openBridge();
     isWon.value = true;
     _log.info('WIN – everyone in the city is a Christian');
   }
@@ -1708,6 +1745,7 @@ class SpiritWorldGame extends FlameGame
     if (!isWorldReady.value) return;
     _winTriggered = true;
     sessionPlayTime = DateTime.now().difference(_sessionStartTime);
+    _openBridge();
     isWon.value = true;
     _log.info('DEBUG – win screen forced via F9 shortcut');
   }
