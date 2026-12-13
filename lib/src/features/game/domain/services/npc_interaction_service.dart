@@ -2,6 +2,7 @@ import 'dart:math';
 
 import '../actions/npc_actions.dart';
 import '../actions/practice.dart';
+import '../models/npc_backstory.dart';
 import '../models/npc_model.dart';
 import '../../../menu/domain/models/difficulty.dart';
 import 'faith_calculator_service.dart';
@@ -84,6 +85,11 @@ class NpcInteractionService {
   /// NPC faith gained per severity point once a challenge is worked through.
   static const double lifeTalkFaithPerSeverity = 2.0;
 
+  /// Chance that 👂 counselling comes to the current life challenge by
+  /// itself and works one step on it (playtest 2026-12-13: people bring up
+  /// what weighs on them when someone listens).
+  static const double counselTopicChance = 0.3;
+
   /// Runs action [type] on [npc].
   ///
   /// [spiritualState] is the NPC's cell (−1 … 1), [playerFaith] /
@@ -159,10 +165,24 @@ class NpcInteractionService {
         npc.interactionCount += 6;
         npc.currentSessionInteractions++; // 2 session points in total
         npc.lastNpcFaithDelta = g;
+        var reaction = ['👂💬', '👂🙏', '👂😊', '👂💛'][_random.nextInt(4)];
+        var insight = 0.0;
+        final topic = npc.backstory.currentChallenge;
+        if (topic != null && _random.nextDouble() < counselTopicChance) {
+          npc.recordAction('lifetalk');
+          final r = npc.workOnCurrentChallenge();
+          reaction = '👂${topic.event.glyph}${r.completed ? '🌱' : '💭'}';
+          if (r.completed) {
+            final done = _challengeDone(topic, r.christGrowth, npc, spiritualBonus, growth);
+            npc.lastNpcFaithDelta += done.faith;
+            insight = done.insight;
+          }
+        }
         return NpcInteractionResult(
-          reaction: ['👂💬', '👂🙏', '👂😊', '👂💛'][_random.nextInt(4)],
+          reaction: reaction,
           playerFaithDelta: playerFaith0,
           playerHealthDelta: -hpCost,
+          insightDelta: insight,
         );
 
       case 'lifetalk':
@@ -193,20 +213,13 @@ class NpcInteractionService {
             playerHealthDelta: -hpCost,
           );
         }
-        final g = (challenge.event.severity.abs() *
-                lifeTalkFaithPerSeverity *
-                spiritualBonus *
-                growth)
-            .roundToDouble();
-        npc.applyInfluence(g);
-        npc.lastNpcFaithDelta = g;
+        final done = _challengeDone(challenge, result.christGrowth, npc, spiritualBonus, growth);
+        npc.lastNpcFaithDelta = done.faith;
         return NpcInteractionResult(
           reaction: '${challenge.event.glyph}🌱',
           playerFaithDelta: playerFaith0,
           playerHealthDelta: -hpCost,
-          insightDelta: lifeTalkInsightOnCompletion +
-              (result.christGrowth ? lifeTalkInsightOnChristGrowth : 0.0) +
-              (npc.backstory.fullyResolved ? lifeTalkInsightOnFullyResolved : 0.0),
+          insightDelta: done.insight,
         );
 
       case 'pray':
@@ -311,6 +324,21 @@ class NpcInteractionService {
     }
 
     return NpcInteractionResult(reaction: '❓💭', playerFaithDelta: playerFaith0);
+  }
+
+  /// A life challenge worked through: the person's faith grows with its
+  /// weight, the pastor gains insight. Applies the faith; returns both.
+  ({double faith, double insight}) _challengeDone(
+      OccurredEvent challenge, bool christGrowth, NPCModel npc, double spiritualBonus, double growth) {
+    final g = (challenge.event.severity.abs() * lifeTalkFaithPerSeverity * spiritualBonus * growth)
+        .roundToDouble();
+    npc.applyInfluence(g);
+    return (
+      faith: g,
+      insight: lifeTalkInsightOnCompletion +
+          (christGrowth ? lifeTalkInsightOnChristGrowth : 0.0) +
+          (npc.backstory.fullyResolved ? lifeTalkInsightOnFullyResolved : 0.0),
+    );
   }
 
   String _talkEmoji(NPCModel npc) {

@@ -368,7 +368,10 @@ extension GameBuildingActions on SpiritWorldGame {
   /// broad but flat. Liberated ground amplifies (×0.5 … ×1.5), every
   /// Christian nearby adds 10 %, very hostile people turn away (−5).
   /// Returns how many people were reached.
-  int _preachAround(Vector2 at, {int radiusCells = SpiritWorldGame.preachRadiusCells, double strength = 1.0}) {
+  /// [trust]: interactions each listener counts – at an open-air meeting
+  /// people who listen gain trust ([openAirTrust]).
+  int _preachAround(Vector2 at,
+      {int radiusCells = SpiritWorldGame.preachRadiusCells, double strength = 1.0, int trust = 0}) {
     const cell = CellComponent.cellSize;
     final reach = radiusCells * cell;
     final rng = Random();
@@ -396,6 +399,7 @@ extension GameBuildingActions on SpiritWorldGame {
       final falloff = 1.0 - (c.position.distanceTo(at) / reach) * 0.5;
       final gain = ((2 + rng.nextInt(3)) * cellFactor * community * falloff * strength).roundToDouble();
       npc.applyInfluence(gain);
+      npc.interactionCount += trust;
       c.flash(gain >= 10 ? '💛' : '👂');
     }
     return near.length;
@@ -419,6 +423,11 @@ extension GameBuildingActions on SpiritWorldGame {
   /// more, so it moves people much more – before (1.5) it gave the
   /// not-yet-Christians around just +3 … +9 (playtest 2026-11-12).
   static const double openAirStrength = 4;
+
+  /// Whoever listens at an open-air meeting gains trust like after three
+  /// talks (playtest 2026-12-13): more ● to talk with them, a deeper
+  /// relationship ([BaseInteractableEntity.sessionBonus]).
+  static const int openAirTrust = 3;
 
   /// Seconds until faith is filled up after the meeting.
   static const double openAirRefillDelay = 3;
@@ -445,8 +454,12 @@ extension GameBuildingActions on SpiritWorldGame {
     spendFaith(openAirFaithCost);
     spendHealth(progress.maxHealth * openAirHealthShare);
     spendHunger(progress.maxHunger * openAirHungerShare);
-    final reached = _preachAround(player.position, radiusCells: openAirRadiusCells, strength: openAirStrength);
-    final converted = _openAirHarvest(player.position, faithBefore);
+    // Practice 📖 makes a better preacher (playtest 2026-12-11): +10 % per
+    // level on the faith gained and on the chance to come to faith.
+    final practised = progress.practice.multiplier(Discipline.bible);
+    final reached = _preachAround(player.position,
+        radiusCells: openAirRadiusCells, strength: openAirStrength * practised, trust: openAirTrust);
+    final converted = _openAirHarvest(player.position, faithBefore, practised);
     _brightenspiritualAreaAroundPosition(player.position, radius: 10, amount: 0.15);
     recordPractice(Discipline.bible);
     GameSound.playAction('preach', Discipline.bible.name);
@@ -469,11 +482,12 @@ extension GameBuildingActions on SpiritWorldGame {
   }
 
   /// Those ready come to faith ([OpenAirHarvest]); returns how many.
-  int _openAirHarvest(Vector2 at, double pastorFaith) {
+  int _openAirHarvest(Vector2 at, double pastorFaith, double practised) {
     const cell = CellComponent.cellSize;
     const reach = openAirRadiusCells * cell;
     final near = chunkManager.allActiveNPCs.where((c) => c.position.distanceTo(at) <= reach).toList();
-    final chance = OpenAirHarvest.chance(pastorFaith, near.where((c) => c.model.isChristian).length);
+    final chance = OpenAirHarvest.chance(pastorFaith, near.where((c) => c.model.isChristian).length,
+        practised: practised);
     final rng = Random();
     var converted = 0;
     for (final c in near) {

@@ -497,13 +497,35 @@ class _DialogTabBar extends StatelessWidget {
 /// stays "not told yet" until the player has talked their way there.
 /// Worked-through challenges reappear just before "today" as "→🌱"
 /// lines: the solution becomes part of the life story.
-class _NpcLifeTimeline extends StatelessWidget {
+class _NpcLifeTimeline extends StatefulWidget {
   final NPCModel model;
 
   const _NpcLifeTimeline({required this.model});
 
   @override
+  State<_NpcLifeTimeline> createState() => _NpcLifeTimelineState();
+}
+
+class _NpcLifeTimelineState extends State<_NpcLifeTimeline> {
+  /// The line of the challenge being worked on – scrolled into view
+  /// (playtest 2026-12-13: with a long life it was out of sight).
+  final GlobalKey _currentKey = GlobalKey();
+  OccurredEvent? _shown;
+
+  void _scrollToCurrent(OccurredEvent? current) {
+    if (current == null || current == _shown) return;
+    _shown = current;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _currentKey.currentContext;
+      if (ctx != null && ctx.mounted) {
+        Scrollable.ensureVisible(ctx, alignment: 0.4, duration: const Duration(milliseconds: 300));
+      }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final model = widget.model;
     final backstory = model.backstory;
     final current = backstory.currentChallenge;
     final revealed = backstory.revealedCount;
@@ -520,6 +542,7 @@ class _NpcLifeTimeline extends StatelessWidget {
         continue;
       }
       rows.add(_LifeLine(
+        key: o == current ? _currentKey : null,
         age: o.age,
         story: o.event.story,
         isCurrent: o == current,
@@ -546,6 +569,7 @@ class _NpcLifeTimeline extends StatelessWidget {
     for (final o in backstory.events) {
       if (o.phase != LifePhase.christ) continue;
       rows.add(_LifeLine(
+        key: o == current ? _currentKey : null,
         story: o.event.story,
         isCurrent: o == current,
         progress: o == current ? o.workProgress : null,
@@ -554,7 +578,10 @@ class _NpcLifeTimeline extends StatelessWidget {
     }
     rows.add(_LifeLine(age: backstory.age, story: '📍', text: LifeTexts.today));
 
-    return ListView(children: rows);
+    _scrollToCurrent(current);
+    // A column in a scroll view, not a lazy ListView: the current line is
+    // built even when far down, so it can be scrolled to.
+    return SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows));
   }
 }
 
@@ -571,6 +598,7 @@ class _LifeLine extends StatelessWidget {
   final Tr? text;
 
   const _LifeLine({
+    super.key,
     this.age,
     required this.story,
     this.isCurrent = false,
