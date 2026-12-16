@@ -48,7 +48,7 @@ abstract final class BuildingActions {
     id: ActionId.readBible,
     type: 'readBible',
     emoji: '📖',
-    effect: '🙏+½',
+    effect: '+½🙏',
     baseSeconds: BuildingInteractionService.pastorHouseReadBibleSeconds,
     discipline: Discipline.bible,
   );
@@ -56,21 +56,21 @@ abstract final class BuildingActions {
     id: ActionId.eat,
     type: 'eat',
     emoji: '🍽️',
-    effect: '🍞+50',
+    effect: '+50🍞',
     baseSeconds: BuildingInteractionService.pastorHouseEatSeconds,
   );
   static const sleep = GameAction<BuildingModel>(
     id: ActionId.sleep,
     type: 'sleep',
     emoji: '😴',
-    effect: '❤️100 %',
+    effect: '+❤️💯',
     baseSeconds: BuildingInteractionService.pastorHouseSleepSeconds,
   );
-  static const homePray = GameAction<BuildingModel>(
+  static final homePray = GameAction<BuildingModel>(
     id: ActionId.homePray,
     type: 'pray',
     emoji: '🙏',
-    effect: '🙏+¼🌍',
+    effect: '+${BuildingInteractionService.pastorHousePrayFaith.round()}🙏 🕊️¼🌍',
     baseSeconds: BuildingInteractionService.pastorHousePraySeconds,
     discipline: Discipline.prayer,
   );
@@ -95,7 +95,7 @@ abstract final class BuildingActions {
     id: ActionId.housePray,
     type: 'pray',
     emoji: '🙏',
-    effect: '🕊️?',
+    effect: '🕊️🏠?',
     cost: _c({Resource.faith: 10}),
     discipline: Discipline.prayer,
   );
@@ -103,7 +103,7 @@ abstract final class BuildingActions {
     id: ActionId.houseVisit,
     type: 'houseVisit',
     emoji: '☕',
-    effect: '❤️🍞',
+    effect: '+❤️🍞',
     baseSeconds: BuildingInteractionService.houseVisitSeconds,
     discipline: Discipline.conversation,
   );
@@ -111,7 +111,7 @@ abstract final class BuildingActions {
     id: ActionId.discipleshipGroup,
     type: 'discipleshipGroup',
     emoji: '📖👥',
-    effect: '📖+0.5',
+    effect: '+0.5📖',
     cost: _c({Resource.faith: 50}),
     discipline: Discipline.bible,
     lockedBy: (b, _) => _needsChristian(b),
@@ -124,7 +124,7 @@ abstract final class BuildingActions {
     id: ActionId.fellowship,
     type: 'fellowship',
     emoji: '🙏👥',
-    effect: '🙏+',
+    effect: '+🙏',
     baseSeconds: BuildingInteractionService.fellowshipSeconds,
     discipline: Discipline.prayer,
     lockedBy: (b, _) => BuildingInteractionService.isChristianHousehold(b) ? null : '🔒✝️',
@@ -144,7 +144,7 @@ abstract final class BuildingActions {
     id: ActionId.sundayService,
     type: 'sundayService',
     emoji: '⛪',
-    effect: '🙏+${BuildingInteractionService.sundayServiceFaith.round()}🔥',
+    effect: '+${BuildingInteractionService.sundayServiceFaith.round()}🙏🔥',
     cost: _c({
       Resource.materials: 50,
       Resource.health: BuildingInteractionService.sundayServiceHealthCost,
@@ -156,7 +156,7 @@ abstract final class BuildingActions {
     id: ActionId.worship,
     type: 'worship',
     emoji: '🤲',
-    effect: '🙏+¼',
+    effect: '+¼🙏',
     baseSeconds: BuildingInteractionService.worshipSeconds,
     discipline: Discipline.worship,
   );
@@ -167,7 +167,7 @@ abstract final class BuildingActions {
     id: ActionId.medicalHelp,
     type: 'medicalHelp',
     emoji: '🏥',
-    effect: '❤️🍞💯',
+    effect: '+❤️🍞💯',
     cost: _c({Resource.materials: 15}),
   );
   static const counseling = GameAction<BuildingModel>(
@@ -217,7 +217,7 @@ abstract final class BuildingActions {
     id: ActionId.prayerCircle,
     type: 'prayerCircle',
     emoji: '⭕',
-    effect: '📖+0.5',
+    effect: '+0.5📖',
     cost: _c({Resource.faith: 60}),
     discipline: Discipline.prayer,
     lockedBy: (_, w) => _needsChurch(w, prayerCircleChurch),
@@ -281,7 +281,7 @@ abstract final class BuildingActions {
     id: ActionId.majorEvent,
     type: 'majorEvent',
     emoji: '🏟️',
-    effect: '📖+0.5',
+    effect: '+0.5📖',
     cost: _c({Resource.faith: 100, Resource.materials: 100}),
     discipline: Discipline.worship,
     lockedBy: (_, w) => _needsChurch(w, majorEventChurch),
@@ -301,7 +301,7 @@ abstract final class BuildingActions {
     id: ActionId.shopping,
     type: 'shopping',
     emoji: '🛒',
-    effect: '🍞❤️',
+    effect: '+🍞❤️',
     cost: _c({Resource.materials: 5}),
   );
   static final bless = GameAction<BuildingModel>(
@@ -316,7 +316,7 @@ abstract final class BuildingActions {
     id: ActionId.requestDonation,
     type: 'requestDonation',
     emoji: '🤲',
-    effect: '📦?',
+    effect: '+📦?',
     cost: _c({Resource.health: 10, Resource.hunger: 10}),
   );
 
@@ -326,7 +326,7 @@ abstract final class BuildingActions {
     id: ActionId.genericPray,
     type: 'pray',
     emoji: '🙏',
-    effect: '🙏✝️',
+    effect: '+🙏✝️',
     discipline: Discipline.prayer,
   );
   static final witness = GameAction<BuildingModel>(
@@ -396,7 +396,7 @@ abstract final class BuildingActions {
     id: ActionId.study,
     type: 'study',
     emoji: '📚',
-    effect: '📖+',
+    effect: '+📖',
     cost: _c({Resource.hunger: 6}),
     baseSeconds: 8,
     discipline: Discipline.bible,
@@ -417,7 +417,7 @@ abstract final class BuildingActions {
     id: ActionId.churchHistory,
     type: 'churchHistory',
     emoji: '🖼️⛪',
-    effect: '📖+',
+    effect: '+📖',
     cost: _c({Resource.hunger: 4}),
     baseSeconds: 6,
     discipline: Discipline.bible,
@@ -428,7 +428,7 @@ abstract final class BuildingActions {
     id: ActionId.workShift,
     type: 'workShift',
     emoji: '🛠️',
-    effect: '📦+',
+    effect: '+📦',
     cost: _c({Resource.health: 12, Resource.hunger: 12}),
     baseSeconds: 6,
     discipline: Discipline.service,
@@ -439,7 +439,7 @@ abstract final class BuildingActions {
     id: ActionId.prayWorkers,
     type: 'prayWorkers',
     emoji: '🙏👷',
-    effect: '🙏✝️',
+    effect: '+🙏✝️',
     discipline: Discipline.prayer,
   );
 

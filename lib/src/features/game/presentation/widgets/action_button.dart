@@ -175,13 +175,10 @@ class ActionButton extends StatelessWidget {
           ),
           if (reason != null || hint != null) ...[
             const SizedBox(height: 4),
-            Text(
-              reason ?? hint!,
-              style: TextStyle(
-                color: reason != null ? Colors.red.shade200 : Colors.white70,
-                fontSize: 10,
-              ),
-            ),
+            if (reason != null)
+              Text(reason, style: TextStyle(color: Colors.red.shade200, fontSize: 10))
+            else
+              _CostGain(hint!),
           ],
         ],
       ),
@@ -243,6 +240,35 @@ class ActionBar extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// `−10🙏→🕊️🏠?`: what it costs in red, what it brings in green (playtest
+/// 2026-12-16: 🙏 means both "pray" and "faith" – the colour says which way
+/// the faith flows).
+class _CostGain extends StatelessWidget {
+  final String hint;
+  const _CostGain(this.hint);
+
+  static const _cost = Color(0xFFFF8A80);
+  static const _gain = Color(0xFFB9F6CA);
+
+  @override
+  Widget build(BuildContext context) {
+    final at = hint.indexOf('→');
+    if (at < 0) {
+      return Text(hint, style: const TextStyle(color: Colors.white70, fontSize: 10));
+    }
+    return Text.rich(
+      TextSpan(
+        style: const TextStyle(fontSize: 10),
+        children: [
+          if (at > 0) TextSpan(text: hint.substring(0, at), style: const TextStyle(color: _cost)),
+          const TextSpan(text: '→', style: TextStyle(color: Colors.white54)),
+          TextSpan(text: hint.substring(at + 1), style: const TextStyle(color: _gain)),
+        ],
       ),
     );
   }
