@@ -186,9 +186,9 @@ class BuildingInteractionService {
       b.residents.isNotEmpty && b.residents.every((n) => n.isChristian && !n.isShakenChristian);
   static const double pastorHousePrayFaith = 25.0;
 
-  /// 📚 Study: +1📖 plus 2 % of the pastor's insight (🖼️⛪ half of it).
+  /// 📚 Study: +1📖 plus 7 % of the pastor's insight (🖼️⛪ half of it).
   static const double studyInsight = 1.0;
-  static const double studyInsightShare = 0.02;
+  static const double studyInsightShare = 0.07;
 
   // Faith from home and from fellowship grows with the pastor: a share of
   // the maximum, so refilling takes the same few prayers at every level.
