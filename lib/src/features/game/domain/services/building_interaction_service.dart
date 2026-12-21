@@ -35,6 +35,11 @@ class BuildingInteractionResult {
   /// Only whole points are "cashed out" as usable insight.
   final double playerInsightDelta;
 
+  /// Extra insight as a share of the pastor's own (📚 study): combat
+  /// upgrades cost 1.5^level, so a flat +0.3 became worthless later on
+  /// (playtest 2026-12-21). Applied by the game layer, which knows the total.
+  final double insightShare;
+
   const BuildingInteractionResult({
     this.playerFaithDelta = 0,
     this.playerMaterialsDelta = 0,
@@ -44,6 +49,7 @@ class BuildingInteractionResult {
     this.success = true,
     this.actionDurationSeconds = 0,
     this.playerInsightDelta = 0,
+    this.insightShare = 0,
   });
 
   /// Copy with a different [playerFaithDelta] (e.g. after the practice bonus).
@@ -179,6 +185,10 @@ class BuildingInteractionService {
   static bool isChristianHousehold(BuildingModel b) =>
       b.residents.isNotEmpty && b.residents.every((n) => n.isChristian && !n.isShakenChristian);
   static const double pastorHousePrayFaith = 25.0;
+
+  /// 📚 Study: +1📖 plus 2 % of the pastor's insight (🖼️⛪ half of it).
+  static const double studyInsight = 1.0;
+  static const double studyInsightShare = 0.02;
 
   // Faith from home and from fellowship grows with the pastor: a share of
   // the maximum, so refilling takes the same few prayers at every level.
@@ -827,7 +837,8 @@ class BuildingInteractionService {
       case 'study':
         return const BuildingInteractionResult(
           playerHungerDelta: -6.0,
-          playerInsightDelta: 0.3,
+          playerInsightDelta: studyInsight,
+          insightShare: studyInsightShare,
           reactionEmoji: '📚💡',
         );
       case 'bookCircle':
@@ -840,7 +851,8 @@ class BuildingInteractionService {
       case 'churchHistory':
         return const BuildingInteractionResult(
           playerHungerDelta: -4.0,
-          playerInsightDelta: 0.2,
+          playerInsightDelta: studyInsight / 2,
+          insightShare: studyInsightShare / 2,
           reactionEmoji: '🖼️⛪💡',
         );
       // 🏭 Work places: earn supplies by working along.

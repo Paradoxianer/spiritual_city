@@ -294,11 +294,11 @@ abstract final class HelpContent {
       pt: 'Você abençoa todos os lares do prédio (−🙏). Muitas pessoas são tocadas de uma vez e, por um tempo, os arredores ficam mais iluminados.',
     ),
     ActionId.sundayService: Tr(
-      'Du hältst einen Gottesdienst (−📦 −❤️). Die Gemeinde feiert Gott: Dein Glaube wird stark gefüllt (🙏), und das ganze Viertel wird in der unsichtbaren Welt für lange Zeit heller.',
-      'You hold a service (−📦 −❤️). The church celebrates God: your faith is filled up strongly (🙏), and the whole quarter grows brighter in the invisible world for a long time.',
-      es: 'Celebras un culto (−📦 −❤️). La iglesia celebra a Dios: tu fe se llena mucho (🙏) y todo el barrio se ilumina en el mundo invisible durante largo tiempo.',
-      fr: 'Tu célèbres un culte (−📦 −❤️). L’Église célèbre Dieu : ta foi est largement remplie (🙏), et tout le quartier s’éclaire longtemps dans le monde invisible.',
-      pt: 'Você realiza um culto (−📦 −❤️). A igreja celebra a Deus: sua fé fica bem cheia (🙏) e o bairro inteiro fica iluminado no mundo invisível por muito tempo.',
+      'Du hältst einen Gottesdienst (−📦 −❤️). Die Gemeinde feiert Gott: Dein Glaube wird stark gefüllt (🙏), und das ganze Viertel wird in der unsichtbaren Welt dauerhaft heller – weiter als beim Lobpreis.',
+      'You hold a service (−📦 −❤️). The church celebrates God: your faith is filled up strongly (🙏), and the whole quarter grows lastingly brighter in the invisible world – further than worship.',
+      es: 'Celebras un culto (−📦 −❤️). La iglesia celebra a Dios: tu fe se llena mucho (🙏) y todo el barrio se ilumina para siempre en el mundo invisible, más lejos que con la alabanza.',
+      fr: 'Tu célèbres un culte (−📦 −❤️). L’Église célèbre Dieu : ta foi est largement remplie (🙏), et tout le quartier s’éclaire durablement dans le monde invisible – plus loin que la louange.',
+      pt: 'Você realiza um culto (−📦 −❤️). A igreja celebra a Deus: sua fé fica bem cheia (🙏) e o bairro inteiro fica iluminado de forma duradoura no mundo invisível – mais longe que o louvor.',
     ),
     ActionId.worship: Tr(
       'Du betest Gott an. Lobpreis füllt deinen Glauben (🙏) und macht die Umgebung der Kirche in der unsichtbaren Welt dauerhaft heller – ein Leuchtturm im Viertel.',
@@ -504,11 +504,11 @@ abstract final class HelpContent {
       pt: 'Você envia cartões de encorajamento (−📦). Muitas pessoas são encorajadas e se aproximam da fé.',
     ),
     ActionId.study: Tr(
-      'Du studierst in Ruhe (−🍞). Das vertieft deine Weisheit (📖).',
-      'You study in peace (−🍞). It deepens your insight (📖).',
-      es: 'Estudias con calma (−🍞). Eso profundiza tu sabiduría (📖).',
-      fr: 'Tu étudies au calme (−🍞). Cela approfondit ta sagesse (📖).',
-      pt: 'Você estuda com calma (−🍞). Isso aprofunda sua sabedoria (📖).',
+      'Du studierst in Ruhe (−🍞). Das vertieft deine Weisheit (📖) – je mehr du schon weißt, desto mehr lernst du dazu.',
+      'You study in peace (−🍞). It deepens your insight (📖) – the more you already know, the more you learn.',
+      es: 'Estudias con calma (−🍞). Eso profundiza tu sabiduría (📖): cuanto más sabes, más aprendes.',
+      fr: 'Tu étudies au calme (−🍞). Cela approfondit ta sagesse (📖) – plus tu sais, plus tu apprends.',
+      pt: 'Você estuda com calma (−🍞). Isso aprofunda sua sabedoria (📖) – quanto mais você sabe, mais aprende.',
     ),
     ActionId.bookCircle: Tr(
       'Du leitest einen Lesekreis (−📦). Die Besucher sprechen über Lebensfragen und kommen dem Glauben näher.',

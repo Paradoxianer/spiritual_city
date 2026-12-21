@@ -101,8 +101,17 @@ extension GameBuildingActions on SpiritWorldGame {
       spendHunger(-result.playerHungerDelta);
     }
     // Geistliche Erkenntnis (Insight) from building actions.
-    if (result.playerInsightDelta > 0) {
-      progress.addInsight(result.playerInsightDelta);
+    if (result.playerInsightDelta > 0 || result.insightShare > 0) {
+      final gained = result.playerInsightDelta + result.insightShare * progress.insight;
+      progress.addInsight(gained);
+      if (result.insightShare > 0) {
+        // Show the amount (only 📚/🖼️⛪ carry a share – nothing else to keep).
+        result = BuildingInteractionResult(
+          playerHungerDelta: result.playerHungerDelta,
+          playerInsightDelta: gained,
+          reactionEmoji: '${result.reactionEmoji} +${gained.toStringAsFixed(gained < 10 ? 1 : 0)}📖',
+        );
+      }
     }
     // 'bless' and spiritual actions nudge the cell underneath the player.
     if (actionType == 'bless' || actionType == 'blessPolice' ||
@@ -210,15 +219,14 @@ extension GameBuildingActions on SpiritWorldGame {
           buildingMultiplier: multiplier,
         );
 
-      // Sunday service: massive decaying AoE over half a game-day.
+      // Sunday service: costly, so a lasting light, wider than worship.
       case 'sundayService':
         influenceService.applyAoE(
           grid: grid,
           originX: gx, originY: gy,
           delta: BuildingInfluenceConstants.deltaWorship,
-          radius: BuildingInfluenceConstants.radiusWorship,
-          durationType: InfluenceDurationType.decaying,
-          durationSeconds: BuildingInfluenceConstants.gameHalfDaySeconds,
+          radius: BuildingInfluenceConstants.radiusService,
+          durationType: InfluenceDurationType.permanent,
           buildingMultiplier: multiplier,
         );
 

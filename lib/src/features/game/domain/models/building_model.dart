@@ -49,6 +49,10 @@ abstract final class BuildingInfluenceConstants {
   /// Worship service: 10-cell radius (spec: 8–15).
   static const double radiusWorship = 10.0;
 
+  /// ⛪ Sunday service: costly (📦❤️), so it lights up further than worship
+  /// and stays (playtest 2026-12-21).
+  static const double radiusService = 15.0;
+
   /// Bless action (shop, police, commercial): 3-cell radius (spec: 1–5).
   static const double radiusBless = 3.0;
 
