@@ -852,6 +852,23 @@ void main() {
       });
     });
   });
-}
 
-// ignore_for_file: prefer_const_constructors
+  // Playtest 2026-12-21.
+  group('playtest 2026-12-21', () {
+    test('📖👥 and 🙏👥 are hidden in a house nobody lives in', () {
+      final empty = BuildingModel(buildingId: 'e', type: BuildingType.house);
+      expect(BuildingActions.discipleshipGroup.isVisibleFor(empty), isFalse);
+      expect(BuildingActions.fellowship.isVisibleFor(empty), isFalse);
+      final lived = BuildingModel(buildingId: 'l', type: BuildingType.house)
+        ..residents.add(NPCModel(id: 'r', name: 'r', type: NPCType.citizen, homePosition: Vector2.zero()));
+      expect(BuildingActions.discipleshipGroup.isVisibleFor(lived), isTrue);
+    });
+
+    test('📚 study grows with the own insight', () {
+      final r = BuildingInteractionService(rng: Random(0))
+          .performAction('study', BuildingModel(buildingId: 'lib', type: BuildingType.library), 50);
+      expect(r.playerInsightDelta, BuildingInteractionService.studyInsight);
+      expect(r.insightShare, BuildingInteractionService.studyInsightShare);
+    });
+  });
+}

@@ -4,10 +4,13 @@ part of '../spirit_world_game.dart';
 /// entering switches the camera into the room, the pastor walks there with
 /// the same joystick, furniture stands for the building's actions.
 extension GameInterior on SpiritWorldGame {
-  /// The building's actions without those that need an unlearned skill.
-  List<GameAction<BuildingModel>> _offeredActions(BuildingType type) => [
-        for (final a in BuildingActions.forType(type))
-          if (a.needsSkill == null || progress.skills.has(a.needsSkill!)) a,
+  /// The building's actions without those that need an unlearned skill or
+  /// make no sense here (e.g. 📖👥 in a house nobody lives in).
+  List<GameAction<BuildingModel>> _offeredActions(BuildingModel building) => [
+        for (final a in BuildingActions.forType(building.type))
+          if ((a.needsSkill == null || progress.skills.has(a.needsSkill!)) &&
+              a.isVisibleFor(building))
+            a,
       ];
 
   /// Steps inside [building] ([activeBuildingData] is already set by
@@ -18,7 +21,7 @@ extension GameInterior on SpiritWorldGame {
     paused = false;
     closeMenu();
 
-    final offered = _offeredActions(building.type);
+    final offered = _offeredActions(building);
     final actions = [
       for (final a in offered) a.type,
       if (building.isHomebase) ...[InteriorLayout.churchOverview, InteriorLayout.upgrades],

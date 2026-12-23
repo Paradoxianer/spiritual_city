@@ -24,6 +24,10 @@ abstract final class BuildingActions {
 
   /// `🔒✝️` until someone here is a Christian – a group needs a believer
   /// on the spot to carry it.
+  /// Nobody lives here – no one to gather with (playtest 2026-12-21: these
+  /// stayed 🔒✝️ forever in empty houses of a large city).
+  static bool _inhabited(BuildingModel b) => b.residents.isNotEmpty;
+
   static String? _needsChristian(BuildingModel b) =>
       b.residents.any((n) => n.isChristian) ? null : '🔒✝️';
 
@@ -115,6 +119,7 @@ abstract final class BuildingActions {
     cost: _c({Resource.faith: 50}),
     discipline: Discipline.bible,
     lockedBy: (b, _) => _needsChristian(b),
+    visible: _inhabited,
   );
   /// 🙏👥 Praying with the brothers and sisters in a house where everyone
   /// is a Christian (Mt 18:20, Acts 2:46): faith like at home – a converted
@@ -128,6 +133,7 @@ abstract final class BuildingActions {
     baseSeconds: BuildingInteractionService.fellowshipSeconds,
     discipline: Discipline.prayer,
     lockedBy: (b, _) => BuildingInteractionService.isChristianHousehold(b) ? null : '🔒✝️',
+    visible: _inhabited,
   );
   static final blessHousehold = GameAction<BuildingModel>(
     id: ActionId.blessHousehold,
