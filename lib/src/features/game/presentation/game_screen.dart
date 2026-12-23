@@ -127,6 +127,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       difficulty: widget.difficulty,
       gameSave: widget.gameSave,
     );
+    _game.bridgeCrossed.addListener(_crossBridge);
     // Seed the tutorial-completed flag from global app settings so that a
     // fresh save doesn't re-show the tutorial if the player has already
     // finished it in a previous session.
@@ -154,6 +155,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    _game.bridgeCrossed.removeListener(_crossBridge);
     WidgetsBinding.instance.removeObserver(this);
     _autosaveTimer?.cancel();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
@@ -170,6 +172,27 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         state == AppLifecycleState.hidden) {
       _autoSave();
     }
+  }
+
+  /// 🌉 Over the bridge (playtest 2026-12-13): the won city is saved, then
+  /// the choice of the next one – the pastor comes along.
+  Future<void> _crossBridge() async {
+    if (!_game.bridgeCrossed.value) return;
+    final save = _game.gameSave;
+    if (save != null) {
+      try {
+        await getIt<MenuService>().updateSaveState(save.id, _game.captureGameState());
+      } catch (_) {
+        // The bridge still leads on; the city was autosaved before.
+      }
+    }
+    if (!mounted) return;
+    context.go('/difficulty',
+        extra: BridgeCrossing(
+          progress: _game.progress.toJson(),
+          from: CityLayout.current.size,
+          difficulty: _game.difficulty,
+        ));
   }
 
   /// Captures the current game state, persists it to Hive and returns to the

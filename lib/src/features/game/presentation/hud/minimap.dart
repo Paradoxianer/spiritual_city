@@ -213,6 +213,8 @@ class _MinimapPainter extends CustomPainter {
     guide(game.tutorialTargetPosition, const Color(0xFF80DEEA));
     // 🧍 The way to the nearest of the last ones, however far.
     if (!spirit) guide(game.nearestLastSeeker, Colors.white);
+    // 🌉 The way out of the won city.
+    if (!spirit) guide(game.bridgeTarget, const Color(0xFFBCAAA4));
 
     // The pastor in the middle.
     final me = Offset((radiusCells + 0.5) * px, (radiusCells + 0.5) * px);

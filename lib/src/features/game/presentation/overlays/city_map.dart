@@ -248,6 +248,8 @@ class _CityMapPainter extends CustomPainter {
         if (zoom >= 1.2) _emojiAt(canvas, '🧍', o - Offset(0, emojiSize), emojiSize);
       }
     }
+    final bridge = game.bridgeTarget;
+    if (bridge != null) _emojiAt(canvas, '🌉', toMap(bridge) * _s, emojiSize * 1.8);
 
     final target = game.trackedTargetPosition;
     if (target != null) _emojiAt(canvas, '📍', toMap(target) * _s - Offset(0, emojiSize), emojiSize * 1.8);
