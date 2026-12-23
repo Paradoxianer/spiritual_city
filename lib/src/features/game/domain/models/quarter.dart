@@ -1,3 +1,4 @@
+import 'dart:math';
 import '../models/city_chunk.dart';
 
 /// A neighbourhood ("Viertel") – the stage goal of a session
@@ -74,12 +75,16 @@ abstract final class Awakening {
   static bool prayedFree(Tally cells) =>
       cells.free >= (Quarter.sizeCells * Quarter.sizeCells * celebrateShare).ceil();
 
+  /// A tiny neighbourhood on the outskirts may have fewer than
+  /// [minChristians] people – then all of them are enough (playtest
+  /// 2026-12-23: with one inhabitant the 🏰 could never open). Nobody living
+  /// there at all: nothing to wait for.
   static bool strongholdOpen({required int christians, required int people}) =>
-      christians >= minChristians && people > 0 && christians / people >= christianShare;
+      christiansMissing(christians: christians, people: people) == 0;
 
   /// Christians still needed to open the stronghold.
   static int christiansMissing({required int christians, required int people}) {
-    final needed = (people * christianShare).ceil().clamp(minChristians, 1 << 30);
+    final needed = max((people * christianShare).ceil(), min(minChristians, people));
     return (needed - christians).clamp(0, needed);
   }
 }

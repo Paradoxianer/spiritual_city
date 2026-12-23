@@ -18,6 +18,11 @@ void main() {
       expect(Awakening.strongholdOpen(christians: 3, people: 40), isFalse);
       expect(Awakening.strongholdOpen(christians: 10, people: 40), isTrue);
       expect(Awakening.christiansMissing(christians: 4, people: 40), 6);
+      // Playtest 2026-12-23: tiny outskirts quarters – all of them suffice.
+      expect(Awakening.strongholdOpen(christians: 1, people: 1), isTrue);
+      expect(Awakening.strongholdOpen(christians: 1, people: 2), isFalse);
+      expect(Awakening.strongholdOpen(christians: 2, people: 2), isTrue);
+      expect(Awakening.strongholdOpen(christians: 0, people: 0), isTrue);
     });
 
     test('labels are emoji and numbers only', () {

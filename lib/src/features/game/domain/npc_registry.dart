@@ -1,4 +1,5 @@
 import 'dart:math';
+import '../../../core/utils/stable_hash.dart';
 import 'package:flame/components.dart';
 import 'package:logging/logging.dart';
 import 'models/npc_model.dart';
@@ -89,8 +90,19 @@ class NPCRegistry {
       if (count == 0) continue;
 
       // Find a road spawn position close to this building.
-      final spawnCell = _findWalkableNeighbour(chunk, bInfo.cells);
-      if (spawnCell == null) continue; // building is landlocked – skip
+      var spawnCell = _findWalkableNeighbour(chunk, bInfo.cells);
+      // No road in this chunk at all (outskirts – the street runs in the
+      // chunk next door): people step out onto the open ground in front of
+      // the house (playtest 2026-12-23: a quarter with three buildings had
+      // one inhabitant, so its stronghold 🏰 could never open). They get
+      // their own Random, so the chunk's [rng] – and with it everyone else in
+      // existing saves – stays exactly as before.
+      var r = rng;
+      if (spawnCell == null) {
+        spawnCell = _nearestRoad(chunk, bInfo.cells, _isOpenGround);
+        if (spawnCell == null) continue; // walled in – nobody can live here
+        r = Random(_chunkSeed(cx, cy) ^ stableStringHash(bInfo.buildingId));
+      }
 
       final spawnWx = chunk.getWorldX(spawnCell[0]);
       final spawnWy = chunk.getWorldY(spawnCell[1]);
@@ -107,10 +119,10 @@ class NPCRegistry {
         final isChurchWorker = bInfo.type == BuildingType.church ||
             bInfo.type == BuildingType.cathedral;
         final preConvertedChance = isChurchWorker ? 0.25 : 0.03;
-        final isConverted = rng.nextDouble() < preConvertedChance;
+        final isConverted = r.nextDouble() < preConvertedChance;
         final faith = isConverted
-            ? 65.0 + rng.nextDouble() * 35.0 // 65–100 for Christians
-            : -60.0 + rng.nextDouble() * 80.0; // –60 to +20 otherwise
+            ? 65.0 + r.nextDouble() * 35.0 // 65–100 for Christians
+            : -60.0 + r.nextDouble() * 80.0; // –60 to +20 otherwise
         if (isConverted) {
           _log.fine(
             'Chunk ($cx,$cy): pre-converted NPC $id generated '
@@ -119,8 +131,8 @@ class NPCRegistry {
         }
         final npc = NPCModel(
           id: id,
-          name: _getRandomName(rng),
-          type: _getNPCTypeForBuilding(bInfo.type, rng),
+          name: _getRandomName(r),
+          type: _getNPCTypeForBuilding(bInfo.type, r),
           homePosition: spawnPos.clone(),
           homeBuildingId: bInfo.buildingId,
           faith: faith,
@@ -277,6 +289,24 @@ class NPCRegistry {
       }
     }
     return openMooreNeighbours >= 4;
+  }
+
+  /// Walkable ground that is no road (grass, a park, a field) and leads on
+  /// – at least two walkable neighbours, so nobody is walled in.
+  bool _isOpenGround(CityChunk chunk, int x, int y) {
+    if (!_walkable(chunk, x, y)) return false;
+    var open = 0;
+    for (final (dx, dy) in const [(0, 1), (0, -1), (1, 0), (-1, 0)]) {
+      if (_walkable(chunk, x + dx, y + dy)) open++;
+    }
+    return open >= 2;
+  }
+
+  bool _walkable(CityChunk chunk, int x, int y) {
+    final cell = chunk.cells['$x,$y'];
+    if (cell == null) return false;
+    final data = cell.data;
+    return data is! BuildingData && !(data is NatureData && data.blocks);
   }
 
   bool _isRoadChunkCell(CityChunk chunk, int x, int y) {
