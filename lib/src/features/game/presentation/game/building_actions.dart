@@ -445,8 +445,12 @@ extension GameBuildingActions on SpiritWorldGame {
     spendFaith(openAirFaithCost);
     spendHealth(progress.maxHealth * openAirHealthShare);
     spendHunger(progress.maxHunger * openAirHungerShare);
-    final reached = _preachAround(player.position, radiusCells: openAirRadiusCells, strength: openAirStrength);
-    final converted = _openAirHarvest(player.position, faithBefore);
+    // Practice 📖 makes a better preacher (playtest 2026-12-11): +10 % per
+    // level on the faith gained and on the chance to come to faith.
+    final practised = progress.practice.multiplier(Discipline.bible);
+    final reached = _preachAround(player.position,
+        radiusCells: openAirRadiusCells, strength: openAirStrength * practised);
+    final converted = _openAirHarvest(player.position, faithBefore, practised);
     _brightenspiritualAreaAroundPosition(player.position, radius: 10, amount: 0.15);
     recordPractice(Discipline.bible);
     GameSound.playAction('preach', Discipline.bible.name);
@@ -469,11 +473,12 @@ extension GameBuildingActions on SpiritWorldGame {
   }
 
   /// Those ready come to faith ([OpenAirHarvest]); returns how many.
-  int _openAirHarvest(Vector2 at, double pastorFaith) {
+  int _openAirHarvest(Vector2 at, double pastorFaith, double practised) {
     const cell = CellComponent.cellSize;
     const reach = openAirRadiusCells * cell;
     final near = chunkManager.allActiveNPCs.where((c) => c.position.distanceTo(at) <= reach).toList();
-    final chance = OpenAirHarvest.chance(pastorFaith, near.where((c) => c.model.isChristian).length);
+    final chance = OpenAirHarvest.chance(pastorFaith, near.where((c) => c.model.isChristian).length,
+        practised: practised);
     final rng = Random();
     var converted = 0;
     for (final c in near) {

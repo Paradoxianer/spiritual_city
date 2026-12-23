@@ -80,13 +80,13 @@ void main() {
         state.start(offer.skill);
         Skill? done;
         for (var i = 0; i < offer.count; i++) {
-          done = state.record(LessonTask.defeatRebuke, learned);
+          done = state.record(LessonTask.hitRebuke, learned);
         }
         expect(done, offer.skill);
         caps.add(CombatAbilities.levelCap(m, learned));
       }
       expect(caps, [3, 5, 10, 15, 20, 25]);
-      expect(counts, [10, 20, 30, 40, 50]);
+      expect(counts, [30, 60, 90, 120, 150]);
       // ⏳ is not learned yet: no ⏳ mastery.
       expect(Lessons.offeredAt(BuildingType.cathedral, learned).map((l) => l.skill),
           isNot(contains(Skill.slowMastery1)));
@@ -101,7 +101,7 @@ void main() {
       expect(CombatAbilities.levelCap(PrayerMode.liberation, back), 20);
       // A save in the middle of a mastery lesson keeps it.
       final s = LessonState(back)..loadFromJson({'active': 'liberationMastery1', 'progress': 4});
-      expect(s.lesson?.count, 50);
+      expect(s.lesson?.count, 150);
       expect(s.progress, 4);
     });
 
@@ -109,7 +109,7 @@ void main() {
       final learned = LearnedSkills({Skill.liberationMastery1});
       final s = LessonState(learned)..loadFromJson({'active': 'liberationMastery2', 'progress': 15});
       expect(s.active, Skill.liberationMastery1);
-      expect(s.lesson?.count, 20, reason: 'stage 1, as the old ⭐⭐');
+      expect(s.lesson?.count, 60, reason: 'stage 1, as the old ⭐⭐');
       expect(s.progress, 15);
     });
 
