@@ -410,5 +410,54 @@ void main() {
         );
       });
     });
+
+    // Playtest 2026-12-16: a fully green church turned red after a service –
+    // the expiry took back more than the clamped cell had received.
+    group('expiry on an already bright cell', () {
+      for (final type in [InfluenceDurationType.temporary, InfluenceDurationType.decaying]) {
+        test('${type.name} never ends darker than before', () {
+          final grid = _makeGrid();
+          for (int y = -2; y <= 2; y++) {
+            for (int x = -2; x <= 2; x++) {
+              grid.getCell(x, y)!.spiritualState = 1.0;
+            }
+          }
+          final svc = InfluenceService();
+          for (int i = 0; i < 3; i++) {
+            svc.applyAoE(
+              grid: grid,
+              originX: 0, originY: 0,
+              delta: 0.5,
+              radius: 2.0,
+              durationType: type,
+              durationSeconds: 10,
+            );
+          }
+          for (int t = 0; t < 120; t++) {
+            svc.update(0.1, grid);
+          }
+          expect(svc.activeEffectCount, 0);
+          expect(grid.getCell(0, 0)!.spiritualState, closeTo(1.0, 1e-9));
+          expect(grid.getCell(1, 1)!.spiritualState, closeTo(1.0, 1e-9));
+        });
+      }
+
+      test('a half bright cell returns to where it was', () {
+        final grid = _makeGrid();
+        grid.getCell(0, 0)!.spiritualState = 0.8;
+        final svc = InfluenceService();
+        svc.applyAoE(
+          grid: grid,
+          originX: 0, originY: 0,
+          delta: 0.5,
+          radius: 1.0,
+          durationType: InfluenceDurationType.temporary,
+          durationSeconds: 1,
+        );
+        expect(grid.getCell(0, 0)!.spiritualState, 1.0);
+        svc.update(2, grid);
+        expect(grid.getCell(0, 0)!.spiritualState, closeTo(0.8, 1e-9));
+      });
+    });
   });
 }

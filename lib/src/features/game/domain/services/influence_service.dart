@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../models/city_cell.dart';
 import '../models/city_grid.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -39,22 +40,28 @@ enum InfluenceDurationType {
 // ── Internal effect entry ─────────────────────────────────────────────────────
 
 class _ActiveEffect {
-  final int originX;
-  final int originY;
-  final double totalDelta;
-  final double radius;
+  /// What each cell really received. A cell that was already at ±1 got less
+  /// than the nominal delta (clamping) – only that may be taken back later,
+  /// otherwise the expiry darkens cells that were bright before (playtest
+  /// 2026-12-16: a green church turned red after a service).
+  final Map<CityCell, double> applied;
   final InfluenceDurationType durationType;
   final double totalSeconds;
   double remainingSeconds;
 
   _ActiveEffect({
-    required this.originX,
-    required this.originY,
-    required this.totalDelta,
-    required this.radius,
+    required this.applied,
     required this.durationType,
     required this.totalSeconds,
   }) : remainingSeconds = totalSeconds;
+
+  /// Takes back [fraction] of what was applied (never more than is left).
+  void takeBack(double fraction) {
+    for (final e in applied.entries) {
+      final cell = e.key;
+      cell.spiritualState = (cell.spiritualState - e.value * fraction).clamp(-1.0, 1.0);
+    }
+  }
 
   bool get isExpired => remainingSeconds <= 0;
 }
@@ -97,22 +104,18 @@ class InfluenceService {
   }) {
     final effectiveDelta = delta * buildingMultiplier;
 
-    _applyToCells(
+    final applied = _applyToCells(
       grid,
       originX,
       originY,
       effectiveDelta,
       radius,
-      triggerGlow: true,
     );
 
     if (durationType != InfluenceDurationType.permanent &&
         durationSeconds > 0) {
       _effects.add(_ActiveEffect(
-        originX: originX,
-        originY: originY,
-        totalDelta: effectiveDelta,
-        radius: radius,
+        applied: applied,
         durationType: durationType,
         totalSeconds: durationSeconds,
       ));
@@ -130,30 +133,16 @@ class InfluenceService {
 
       if (effect.isExpired) {
         if (effect.durationType == InfluenceDurationType.temporary) {
-          // Instantly reverse the full effect when time is up.
-          // No glow: the reversal is a silent backend correction, not a
-          // player action – triggering a red flash here would be misleading.
-          _applyToCells(
-            grid,
-            effect.originX,
-            effect.originY,
-            -effect.totalDelta,
-            effect.radius,
-          );
+          // Instantly reverse what was applied when time is up. No glow: the
+          // reversal is a silent backend correction, not a player action.
+          effect.takeBack(1.0);
         }
         return true; // remove expired effects
       }
 
       if (effect.durationType == InfluenceDurationType.decaying) {
         // Linear decay: remove a proportional slice each frame.
-        final decayRate = effect.totalDelta / effect.totalSeconds;
-        _applyToCells(
-          grid,
-          effect.originX,
-          effect.originY,
-          -decayRate * dt,
-          effect.radius,
-        );
+        effect.takeBack(dt / effect.totalSeconds);
       }
 
       return false;
@@ -167,15 +156,16 @@ class InfluenceService {
   /// The delta is scaled linearly with distance so the centre receives the
   /// full [delta] and cells at the edge receive ~0.
   ///
-  /// When [triggerGlow] is true each affected cell's glow timer is reset.
-  void _applyToCells(
+  /// Each affected cell's glow timer is reset. Returns what each cell really
+  /// received after clamping.
+  Map<CityCell, double> _applyToCells(
     CityGrid grid,
     int cx,
     int cy,
     double delta,
-    double radius, {
-    bool triggerGlow = false,
-  }) {
+    double radius,
+  ) {
+    final applied = <CityCell, double>{};
     final radiusInt = radius.ceil();
     final radiusSq = radius * radius;
 
@@ -191,10 +181,12 @@ class InfluenceService {
         final falloff = 1.0 - math.sqrt(distSq) / radius;
         final cellDelta = delta * falloff;
 
-        cell.spiritualState =
-            (cell.spiritualState + cellDelta).clamp(-1.0, 1.0);
+        final before = cell.spiritualState;
+        cell.spiritualState = (before + cellDelta).clamp(-1.0, 1.0);
+        final got = cell.spiritualState - before;
+        if (got != 0) applied[cell] = got;
 
-        if (triggerGlow && cellDelta.abs() > 0.001) {
+        if (cellDelta.abs() > 0.001) {
           cell.glowTimer = kCellGlowDuration;
           // Accumulate glow strength; clamp so successive effects don't
           // produce out-of-range values.
@@ -202,5 +194,6 @@ class InfluenceService {
         }
       }
     }
+    return applied;
   }
 }
