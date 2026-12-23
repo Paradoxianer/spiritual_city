@@ -7,6 +7,7 @@ import 'package:flutter/material.dart' show VoidCallback, Colors, TextPainter, T
 
 import '../../../../../core/audio/game_sound.dart';
 import '../../../../../core/utils/stable_hash.dart';
+import '../../../domain/actions/building_actions.dart';
 import '../../../domain/interior/interior_layout.dart';
 import '../../../domain/models/building_model.dart';
 import '../../../domain/models/npc_model.dart';
@@ -406,8 +407,35 @@ class _StationMarker extends PositionComponent with TapCallbacks {
           .withValues(alpha: active ? 0.75 : (wanted ? 0.55 : 0.35));
     canvas.drawCircle(c, active ? 15 : 10, bg);
     _emoji(canvas, emoji, c, active ? 18 : 11, bob: active, alpha: active ? 1 : 0.85);
+    if (active) _costGain(canvas, Offset(cx, c.dy - 24));
+  }
+
+  /// `−10🙏→🕊️🏠?` above the active station: cost red, gain green
+  /// (playtest 2026-12-21: the hint only existed in the people dialog).
+  void _costGain(Canvas canvas, Offset at) {
+    final a = BuildingActions.find(room.building.type, f.action!);
+    if (a == null) return;
+    final hint = a.hint(room.game.difficulty);
+    final tp = _hintPainters.putIfAbsent(hint, () {
+      final i = hint.indexOf('→');
+      const style = TextStyle(fontSize: 10, fontWeight: FontWeight.bold);
+      return TextPainter(
+        text: TextSpan(style: style, children: [
+          if (i > 0) TextSpan(text: hint.substring(0, i), style: const TextStyle(color: Color(0xFFFF8A80))),
+          const TextSpan(text: '→', style: TextStyle(color: Color(0x8AFFFFFF))),
+          TextSpan(text: hint.substring(i + 1), style: const TextStyle(color: Color(0xFFB9F6CA))),
+        ]),
+        textDirection: TextDirection.ltr,
+      )..layout();
+    });
+    final r = Rect.fromCenter(center: at, width: tp.width + 10, height: tp.height + 4);
+    canvas.drawRRect(RRect.fromRectAndRadius(r, const Radius.circular(6)),
+        Paint()..color = const Color(0xB3000000));
+    tp.paint(canvas, Offset(at.dx - tp.width / 2, at.dy - tp.height / 2));
   }
 }
+
+final Map<String, TextPainter> _hintPainters = {};
 
 /// Pulsing cyan ring around what the tutorial wants next (the 📖 shelf,
 /// the 📋 board or the door out) – the same colour as on the minimap.

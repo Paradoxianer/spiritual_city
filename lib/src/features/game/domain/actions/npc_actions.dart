@@ -50,7 +50,7 @@ abstract final class NpcActions {
     id: ActionId.pray,
     type: 'pray',
     emoji: '🙏',
-    effect: '✝️🌍',
+    effect: '✝️🕊️',
     cost: (d) => ResourceCost({Resource.faith: prayFaithCost(d)}),
     discipline: Discipline.prayer,
   );
@@ -59,7 +59,7 @@ abstract final class NpcActions {
     id: ActionId.bible,
     type: 'bible',
     emoji: '📖',
-    effect: '🙏✝️',
+    effect: '+🙏✝️',
     baseSeconds: bibleSeconds,
     discipline: Discipline.bible,
   );
