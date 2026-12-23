@@ -238,6 +238,16 @@ class _CityMapPainter extends CustomPainter {
     final home = game.pastorhousePosition.value;
     _emojiAt(canvas, '🏠', home != null ? toMap(home) * _s : _cell(CityLayout.current.pastorHouseCell.$1, CityLayout.current.pastorHouseCell.$2), emojiSize * 1.5);
 
+    // 🧍 The last ones of each neighbourhood, where they are now.
+    if (!game.isSpiritualWorld) {
+      for (final c in game.chunkManager.allActiveNPCs) {
+        if (!game.isLastSeeker(c.model)) continue;
+        final o = toMap(c.position) * _s;
+        canvas.drawCircle(o, 4 / zoom, Paint()..color = Colors.black);
+        canvas.drawCircle(o, 3 / zoom, Paint()..color = Colors.white);
+        if (zoom >= 1.2) _emojiAt(canvas, '🧍', o - Offset(0, emojiSize), emojiSize);
+      }
+    }
     final bridge = game.bridgeTarget;
     if (bridge != null) _emojiAt(canvas, '🌉', toMap(bridge) * _s, emojiSize * 1.8);
 
