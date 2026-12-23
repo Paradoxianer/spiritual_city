@@ -149,10 +149,7 @@ class _MinimapPainter extends CustomPainter {
       // 🧍 The last few of a neighbourhood who are not Christians yet
       // (playtest 2026-11-21: hard to find).
       for (final npc in game.chunkManager.allActiveNPCs) {
-        if (npc.model.isChristian) continue;
-        final home = npc.model.homePosition;
-        final q = Quarter.ofCell((home.x / cs).floor(), (home.y / cs).floor());
-        if ((game.openPeople[q.key] ?? Awakening.lastSeekers + 1) > Awakening.lastSeekers) continue;
+        if (!game.isLastSeeker(npc.model)) continue;
         final o = toMap(npc.position);
         if (o != null) markers.add((o, Colors.white, 2.4));
       }
@@ -214,6 +211,8 @@ class _MinimapPainter extends CustomPainter {
 
     guide(game.trackedTargetPosition, const Color(0xFFFFC107));
     guide(game.tutorialTargetPosition, const Color(0xFF80DEEA));
+    // 🧍 The way to the nearest of the last ones, however far.
+    if (!spirit) guide(game.nearestLastSeeker, Colors.white);
 
     // The pastor in the middle.
     final me = Offset((radiusCells + 0.5) * px, (radiusCells + 0.5) * px);
