@@ -138,6 +138,9 @@ class GameAction<T> {
 
   final ResourceCost Function(Difficulty d) _cost;
 
+  /// Paid as far as it goes, never locks the action (📚 books: `−≤20📦`).
+  final String optionalCost;
+
   /// Base duration in seconds (0 = instant). Scaled by difficulty in the UI.
   final int baseSeconds;
 
@@ -163,6 +166,7 @@ class GameAction<T> {
     required this.emoji,
     required this.effect,
     ResourceCost Function(Difficulty d) cost = _free,
+    this.optionalCost = '',
     this.baseSeconds = 0,
     this.sessionPoints = 1,
     this.discipline,
@@ -188,5 +192,5 @@ class GameAction<T> {
   }
 
   /// Generated hint, e.g. `−5🙏−2❤️→🌱` or `→✝️` for free actions.
-  String hint(Difficulty d) => '${cost(d).hint}→$effect';
+  String hint(Difficulty d) => '${cost(d).hint}$optionalCost→$effect';
 }

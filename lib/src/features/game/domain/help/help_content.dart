@@ -504,11 +504,11 @@ abstract final class HelpContent {
       pt: 'Você envia cartões de encorajamento (−📦). Muitas pessoas são encorajadas e se aproximam da fé.',
     ),
     ActionId.study: Tr(
-      'Du studierst in Ruhe (−🍞). Das vertieft deine Weisheit (📖) – je mehr du schon weißt, desto mehr lernst du dazu.',
-      'You study in peace (−🍞). It deepens your insight (📖) – the more you already know, the more you learn.',
-      es: 'Estudias con calma (−🍞). Eso profundiza tu sabiduría (📖): cuanto más sabes, más aprendes.',
-      fr: 'Tu étudies au calme (−🍞). Cela approfondit ta sagesse (📖) – plus tu sais, plus tu apprends.',
-      pt: 'Você estuda com calma (−🍞). Isso aprofunda sua sabedoria (📖) – quanto mais você sabe, mais aprende.',
+      'Du studierst in Ruhe (−🍞, −📦 für Bücher). Das vertieft deine Weisheit (📖) – je mehr du schon weißt, desto mehr lernst du dazu.',
+      'You study in peace (−🍞, −📦 for books). It deepens your insight (📖) – the more you already know, the more you learn.',
+      es: 'Estudias con calma (−🍞, −📦 para libros). Eso profundiza tu sabiduría (📖): cuanto más sabes, más aprendes.',
+      fr: 'Tu étudies au calme (−🍞, −📦 pour les livres). Cela approfondit ta sagesse (📖) – plus tu sais, plus tu apprends.',
+      pt: 'Você estuda com calma (−🍞, −📦 para livros). Isso aprofunda sua sabedoria (📖) – quanto mais você sabe, mais aprende.',
     ),
     ActionId.bookCircle: Tr(
       'Du leitest einen Lesekreis (−📦). Die Besucher sprechen über Lebensfragen und kommen dem Glauben näher.',
@@ -518,11 +518,11 @@ abstract final class HelpContent {
       pt: 'Você conduz um círculo de leitura (−📦). Os visitantes falam sobre as questões da vida e se aproximam da fé.',
     ),
     ActionId.churchHistory: Tr(
-      'Du siehst dir die Kirchengeschichte an (−🍞). Aus der Vergangenheit lernst du – ein wenig Weisheit (📖).',
-      'You look at the church history (−🍞). You learn from the past – a little insight (📖).',
-      es: 'Miras la historia de la Iglesia (−🍞). Aprendes del pasado: un poco de sabiduría (📖).',
-      fr: 'Tu regardes l’histoire de l’Église (−🍞). Tu apprends du passé – un peu de sagesse (📖).',
-      pt: 'Você observa a história da Igreja (−🍞). Aprende com o passado – um pouco de sabedoria (📖).',
+      'Du siehst dir die Kirchengeschichte an (−🍞, −📦 Eintritt). Aus der Vergangenheit lernst du – ein wenig Weisheit (📖).',
+      'You look at the church history (−🍞, −📦 admission). You learn from the past – a little insight (📖).',
+      es: 'Miras la historia de la Iglesia (−🍞, −📦 entrada). Aprendes del pasado: un poco de sabiduría (📖).',
+      fr: 'Tu regardes l’histoire de l’Église (−🍞, −📦 entrée). Tu apprends du passé – un peu de sagesse (📖).',
+      pt: 'Você observa a história da Igreja (−🍞, −📦 entrada). Aprende com o passado – um pouco de sabedoria (📖).',
     ),
     ActionId.workShift: Tr(
       'Du arbeitest eine Schicht mit (−❤️ −🍞). Dafür bekommst du Material (📦) – und lernst die Arbeiter besser kennen.',

@@ -404,6 +404,7 @@ abstract final class BuildingActions {
     emoji: '📚',
     effect: '+📖',
     cost: _c({Resource.hunger: 6}),
+    optionalCost: '−≤${BuildingInteractionService.studyMaterials.round()}📦',
     baseSeconds: 8,
     discipline: Discipline.bible,
   );
@@ -425,6 +426,7 @@ abstract final class BuildingActions {
     emoji: '🖼️⛪',
     effect: '+📖',
     cost: _c({Resource.hunger: 4}),
+    optionalCost: '−≤${(BuildingInteractionService.studyMaterials / 2).round()}📦',
     baseSeconds: 6,
     discipline: Discipline.bible,
   );

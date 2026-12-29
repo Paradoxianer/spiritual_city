@@ -869,6 +869,7 @@ void main() {
           .performAction('study', BuildingModel(buildingId: 'lib', type: BuildingType.library), 50);
       expect(r.playerInsightDelta, BuildingInteractionService.studyInsight);
       expect(r.insightShare, BuildingInteractionService.studyInsightShare);
+      expect(r.playerMaterialsDelta, -BuildingInteractionService.studyMaterials);
     });
   });
 }

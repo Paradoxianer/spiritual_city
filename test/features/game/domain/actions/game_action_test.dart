@@ -135,7 +135,10 @@ void main() {
           expect(spent(r.playerFaithDelta), cost.of(Resource.faith), reason: '$where 🙏');
           expect(spent(r.playerHealthDelta), cost.of(Resource.health), reason: '$where ❤️');
           expect(spent(r.playerHungerDelta), cost.of(Resource.hunger), reason: '$where 🍞');
-          expect(spent(r.playerMaterialsDelta), cost.of(Resource.materials), reason: '$where 📦');
+          // 📚 books are paid as far as the 📦 go (optionalCost).
+          if (action.optionalCost.isEmpty) {
+            expect(spent(r.playerMaterialsDelta), cost.of(Resource.materials), reason: '$where 📦');
+          }
         }
       }
     });
