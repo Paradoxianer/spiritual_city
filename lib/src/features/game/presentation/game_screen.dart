@@ -51,6 +51,7 @@ import 'share_progress.dart';
 import 'spirit_world_game.dart';
 import 'widgets/action_button.dart';
 import 'widgets/overlay_shell.dart';
+import '../../multiplayer/mp_dialogs.dart';
 
 part 'hud/hud.dart';
 part 'hud/minimap.dart';
@@ -312,6 +313,32 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
               if (isReady) return const SizedBox.shrink();
               return const _LoadingOverlay();
             },
+          ),
+          // 🤝 Shared city: the room code, for friends to join.
+          ValueListenableBuilder<String?>(
+            valueListenable: _game.mpCode,
+            builder: (context, code, _) => code == null
+                ? const SizedBox.shrink()
+                : Positioned(
+                    top: 4,
+                    left: 0,
+                    right: 0,
+                    child: SafeArea(
+                      child: Center(
+                        child: IgnorePointer(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: Colors.black54,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text('🤝 $code',
+                                style: const TextStyle(color: Colors.white70, fontSize: 12, letterSpacing: 2)),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
           ),
           // Pause button – the single entry point for Help, Save and
           // Save & Quit (Issue #162 / #174).  Replaces the former separate

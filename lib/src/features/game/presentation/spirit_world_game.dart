@@ -77,6 +77,10 @@ import 'components/radial_menu.dart';
 import 'components/bridge_component.dart';
 import 'components/spiritual_dynamics_system.dart';
 import 'game_screen.dart';
+import 'components/remote_pastor_component.dart';
+import '../../multiplayer/mp_link.dart';
+import '../../multiplayer/mp_session.dart';
+import '../../multiplayer/mp_snapshot.dart';
 
 part 'game/learning_control.dart';
 part 'game/discipleship_control.dart';
@@ -88,6 +92,7 @@ part 'game/building_actions.dart';
 part 'game/interior_control.dart';
 part 'game/mission_tracking.dart';
 part 'game/spirit_waves_control.dart';
+part 'game/multiplayer_control.dart';
 
 /// Whether keyboard shortcut hint badges should be shown on HUD buttons.
 /// True on desktop (Windows / Linux / macOS) and web; false on mobile.
@@ -969,6 +974,8 @@ class SpiritWorldGame extends FlameGame
         _updateButtonStyles();
       }
       isWorldReady.value = true;
+      final guestLink = MpSession.take();
+      if (guestLink != null) attachLink(guestLink);
       final pending = safeInsets;
       safeInsets = EdgeInsets.zero;
       setSafeInsets(pending);
@@ -1443,10 +1450,20 @@ class SpiritWorldGame extends FlameGame
   /// Seconds the world has run (not paused) – drives the 🕰️ daily routine.
   double worldClock = 0;
 
+  // ── 🤝 Multiplayer (see GameMultiplayer) ──────────────────────────────────
+  MpLink? mp;
+  StreamSubscription<Map<String, dynamic>>? _mpSub;
+  double _mpTimer = 0;
+  final Map<int, RemotePastorComponent> remotePastors = {};
+
+  /// Room code while the city is shared (shown in the HUD).
+  final ValueNotifier<String?> mpCode = ValueNotifier(null);
+
   @override
   void update(double dt) {
     super.update(dt);
     if (!paused) worldClock += dt;
+    _mpTick(dt);
     if (_currentMenu != null) _currentMenu!.position = player.position;
     if (isWorldReady.value && !paused && interior != null) {
       _updateInteriorCamera();
@@ -1679,6 +1696,7 @@ class SpiritWorldGame extends FlameGame
 
   @override
   void onRemove() {
+    leaveMultiplayer();
     resources.dispose();
     missionCompleteMessage.dispose();
     hitFlash.dispose();

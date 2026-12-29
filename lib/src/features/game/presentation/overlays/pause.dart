@@ -124,6 +124,13 @@ class PauseMenuOverlay extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: 8),
+                          // 🤝 Play together: open the city for friends.
+                          IconButton(
+                            iconSize: 30,
+                            onPressed: () => showOpenCityDialog(context, game),
+                            icon: const Text('🤝', style: TextStyle(fontSize: 28)),
+                          ),
+                          const SizedBox(width: 8),
                           IconButton(
                             iconSize: 30,
                             onPressed: onShare,

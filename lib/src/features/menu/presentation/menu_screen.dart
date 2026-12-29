@@ -8,6 +8,7 @@ import '../domain/legal_texts.dart';
 import '../domain/menu_service.dart';
 import 'widgets/language_toggle.dart';
 import 'widgets/menu_button.dart';
+import '../../multiplayer/mp_dialogs.dart';
 
 /// Main Menu Screen — the entry point of the app.
 ///
@@ -222,6 +223,11 @@ class _MenuScreenState extends State<MenuScreen> {
           icon: Icons.folder_open,
           label: AppStrings.get('menu.loadGame'),
           onPressed: () => context.go('/load'),
+        ),
+        MenuButton(
+          icon: Icons.groups,
+          label: '🤝 ${AppStrings.get('mp.join')}',
+          onPressed: () => showJoinCityDialog(context),
         ),
         MenuButton(
           icon: Icons.settings,

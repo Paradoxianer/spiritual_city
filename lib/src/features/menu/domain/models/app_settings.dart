@@ -24,6 +24,9 @@ class AppSettings {
   /// Texts besides the emoji (see TextMode).
   bool showTexts;
 
+  /// 🤝 Multiplayer relay last used (ws://… or wss://…).
+  String relayUrl;
+
   AppSettings({
     this.language = 'de',
     this.lastDifficulty = Difficulty.normal,
@@ -32,6 +35,7 @@ class AppSettings {
     this.musicOn = true,
     this.consentVersion = 0,
     this.showTexts = true,
+    this.relayUrl = '',
   });
 
   Map<String, dynamic> toMap() => {
@@ -42,6 +46,7 @@ class AppSettings {
         'musicOn': musicOn,
         'consentVersion': consentVersion,
         'showTexts': showTexts,
+        'relayUrl': relayUrl,
       };
 
   factory AppSettings.fromMap(Map<dynamic, dynamic> map) => AppSettings(
@@ -53,6 +58,7 @@ class AppSettings {
         musicOn: map['musicOn'] as bool? ?? true,
         consentVersion: map['consentVersion'] as int? ?? 0,
         showTexts: map['showTexts'] as bool? ?? true,
+        relayUrl: map['relayUrl'] as String? ?? '',
       );
 }
 

@@ -10,6 +10,7 @@ import 'models/app_settings.dart';
 import 'models/difficulty.dart';
 import 'models/game_save.dart';
 import 'save_transfer.dart';
+import '../../multiplayer/mp_session.dart';
 
 // Re-export for convenience (Directives must appear before any declarations)
 export 'models/difficulty.dart';
@@ -41,6 +42,7 @@ class MenuService {
     GameSound.musicOn = settings.musicOn;
     _consentVersion = settings.consentVersion;
     TextMode.enabled.value = settings.showTexts;
+    _relayUrl = settings.relayUrl;
     Narrator.persist = () => _persistSettings();
     _log.info('MenuService init: lang=${settings.language}, '
         'difficulty=${settings.lastDifficulty}, '
@@ -98,6 +100,18 @@ class MenuService {
 
   Future<void> setShowTexts(bool on) async {
     TextMode.enabled.value = on;
+    await _persistSettings();
+  }
+
+  // --------------- 🤝 Multiplayer relay ------------------------------------
+
+  String _relayUrl = '';
+
+  /// The relay last used, or the default.
+  String get relayUrl => _relayUrl.isEmpty ? MpSession.defaultRelay : _relayUrl;
+
+  Future<void> setRelayUrl(String url) async {
+    _relayUrl = url.trim();
     await _persistSettings();
   }
 
@@ -189,6 +203,7 @@ class MenuService {
       musicOn: GameSound.musicOn,
       consentVersion: _consentVersion,
       showTexts: TextMode.on,
+      relayUrl: _relayUrl,
     );
     await _repository.saveSettings(settings);
   }
