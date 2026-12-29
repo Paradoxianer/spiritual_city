@@ -1440,9 +1440,13 @@ class SpiritWorldGame extends FlameGame
 
   // ── Dialog / building keyboard selection ──────────────────────────────────
 
+  /// Seconds the world has run (not paused) – drives the 🕰️ daily routine.
+  double worldClock = 0;
+
   @override
   void update(double dt) {
     super.update(dt);
+    if (!paused) worldClock += dt;
     if (_currentMenu != null) _currentMenu!.position = player.position;
     if (isWorldReady.value && !paused && interior != null) {
       _updateInteriorCamera();

@@ -7,6 +7,7 @@ import '../../../../core/utils/stable_hash.dart';
 import '../../../../core/utils/text_cache.dart';
 import '../../domain/actions/npc_actions.dart';
 import '../../domain/models/church.dart';
+import '../../domain/services/daily_routine.dart';
 import '../../domain/services/learning_service.dart';
 import 'character_sprites.dart';
 import 'daemon_component.dart';
@@ -115,6 +116,7 @@ class NPCComponent extends PositionComponent
     _figure = CharacterSprites.figureFor(stableStringHash(newModel.id));
     position.setFrom(newModel.homePosition);
     _targetPosition = null;
+    _errands = null;
     _aiUpdateTimer = 0;
     _stuckTimer = 0.0;
     detailLevel = NPCDetailLevel.high;
@@ -261,17 +263,8 @@ class NPCComponent extends PositionComponent
       return;
     }
 
-    // ── Spiritual world: cheap movement-only pass ─────────────────────────
-    // NPCs keep gliding toward their last waypoint so they still visibly
-    // wander, but all expensive operations (pathfinding, grid lookups,
-    // spiritual-influence writes) are skipped to give the daemon rendering
-    // a stable, stutter-free dt budget.
-    if (game.isSpiritualWorld) {
-      if (_targetPosition != null) _moveTowardsTarget(dt);
-      if (model.possessed) _updatePossessor(dt);
-      return;
-    }
-    // ── Normal world: full AI ─────────────────────────────────────────────
+    // People keep their 🕰️ daily routine in both worlds (#248).
+    if (game.isSpiritualWorld && model.possessed) _updatePossessor(dt);
 
     switch (detailLevel) {
       // Their influence on the ground runs once a day for everyone in the
@@ -299,6 +292,54 @@ class NPCComponent extends PositionComponent
   /// Cells a person wanders freely around their home; beyond it they head
   /// back.
   static const double homeRange = 8;
+
+  /// Cells a person lingers around an errand before it counts as reached.
+  static const double errandRange = 2;
+
+  /// Walkable spots next to errand buildings around home, one per building
+  /// (scanned once, in a stable order).
+  List<Vector2>? _errands;
+
+  /// Where the daily routine sends this person right now, or null for home.
+  Vector2? _currentErrand() {
+    final leg = DailyRoutine.leg(model.id, game.worldClock);
+    if (leg.isEven) return null;
+    // Nothing found yet (the area wasn't loaded): look again next time out.
+    if (_errands?.isEmpty ?? false) {
+      if (_errandsLeg == leg) return null;
+      _errands = null;
+    }
+    final errands = _errands ??= _findErrands();
+    _errandsLeg = leg;
+    if (errands.isEmpty) return null;
+    return DailyRoutine.pick(model.id, leg, errands);
+  }
+
+  int _errandsLeg = 0;
+
+  List<Vector2> _findErrands() {
+    const cs = CellComponent.cellSize;
+    const r = DailyRoutine.errandRadius;
+    final hx = (model.homePosition.x / cs).floor();
+    final hy = (model.homePosition.y / cs).floor();
+    final seen = <String>{};
+    final spots = <Vector2>[];
+    for (int y = hy - r; y <= hy + r; y++) {
+      for (int x = hx - r; x <= hx + r; x++) {
+        final data = game.grid.getCell(x, y)?.data;
+        if (data is! BuildingData || !DailyRoutine.isErrand(data.type)) continue;
+        if (seen.contains(data.buildingId)) continue;
+        for (final (dx, dy) in const [(0, 1), (0, -1), (1, 0), (-1, 0)]) {
+          final cell = game.grid.getCell(x + dx, y + dy);
+          if (cell == null || !game.grid.isWalkable(x + dx, y + dy)) continue;
+          seen.add(data.buildingId);
+          spots.add(Vector2((x + dx + 0.5) * cs, (y + dy + 0.5) * cs));
+          break;
+        }
+      }
+    }
+    return spots;
+  }
 
   void _updatePossessor(double dt) {
     _possessorTimer += dt;
@@ -362,15 +403,17 @@ class NPCComponent extends PositionComponent
       final isRoadB = cellB?.data is RoadData ? 1 : 0;
       return isRoadB.compareTo(isRoadA);
     });
-    // Far from home (wandered off, or left behind after an open-air
-    // meeting): mostly steps homeward. A random walk alone drifted people
-    // out of their quarter – and its light with them (playtest 2026-11-18).
-    final home = model.homePosition;
+    // Far from where the 🕰️ daily routine sends them (home or an errand):
+    // mostly steps that way. A random walk alone drifted people out of
+    // their quarter – and its light with them (playtest 2026-11-18).
+    final errand = _currentErrand();
+    final goal = errand ?? model.homePosition;
     const cs = CellComponent.cellSize;
-    if (position.distanceTo(home) > homeRange * cs && _random.nextDouble() < 0.8) {
-      double toHome(Vector2 d) =>
-          Vector2((gx + d.x + 0.5) * cs, (gy + d.y + 0.5) * cs).distanceTo(home);
-      directions.sort((a, b) => toHome(a).compareTo(toHome(b)));
+    final range = errand != null ? errandRange : homeRange;
+    if (position.distanceTo(goal) > range * cs && _random.nextDouble() < 0.8) {
+      double toGoal(Vector2 d) =>
+          Vector2((gx + d.x + 0.5) * cs, (gy + d.y + 0.5) * cs).distanceTo(goal);
+      directions.sort((a, b) => toGoal(a).compareTo(toGoal(b)));
     }
     for (final dir in directions) {
       final tx = gx + dir.x.toInt();
