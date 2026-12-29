@@ -52,14 +52,8 @@ class ChunkManager extends Component with HasGameReference<SpiritWorldGame> {
   int? _lastChunkX;
   int? _lastChunkY;
 
-  /// Whether an async chunk-load pass is currently in flight.
-  bool _loadInProgress = false;
-
-  /// Center coordinates of the most-recently requested preload pass.
-  /// If the player moves while a preload is in-flight, the next pass will
-  /// start with the updated center once the current one finishes.
-  int _preloadCenterX = 0;
-  int _preloadCenterY = 0;
+  /// Chunks of the preload ring still to generate, one per frame.
+  final List<(int, int)> _preloadQueue = [];
 
   /// Throttle timer for LOD + spatial-grid refresh.
   double _lodSpatialTimer = 0.0;
@@ -91,12 +85,9 @@ class ChunkManager extends Component with HasGameReference<SpiritWorldGame> {
       _lastChunkX = currentChunkX;
       _lastChunkY = currentChunkY;
       _updateChunks(currentChunkX, currentChunkY);
-      _preloadCenterX = currentChunkX;
-      _preloadCenterY = currentChunkY;
-      if (!_loadInProgress) {
-        _preloadChunksAsync(currentChunkX, currentChunkY);
-      }
+      _queuePreload(currentChunkX, currentChunkY);
     }
+    _preloadNext();
 
     // LOD + spatial grid: skipped entirely in the spiritual world (NPCs are
     // frozen there, so these operations are wasted work that creates dt spikes
@@ -117,6 +108,23 @@ class ChunkManager extends Component with HasGameReference<SpiritWorldGame> {
       loadedChunks: _renderedChunks.length,
     );
     _perfMonitor.endFrame(dt);
+  }
+
+  /// Generates the chunks around [target] before the world shows, one per
+  /// frame, so the loading spinner keeps turning.
+  Future<void> pregenerate() async {
+    const span = CityChunk.chunkSize * CellComponent.cellSize;
+    final cx = (target.position.x / span).floor();
+    final cy = (target.position.y / span).floor();
+    for (int x = cx - renderDistance; x <= cx + renderDistance; x++) {
+      for (int y = cy - renderDistance; y <= cy + renderDistance; y++) {
+        final chunk = grid.getOrCreateChunk(x, y);
+        if (chunk.cells.isNotEmpty) continue;
+        await Future<void>.delayed(Duration.zero);
+        generator.generateChunk(chunk);
+        game.applySavedCellStatesToChunk(chunk);
+      }
+    }
   }
 
   // ─── Synchronous chunk management ─────────────────────────────────────────
@@ -363,58 +371,32 @@ class ChunkManager extends Component with HasGameReference<SpiritWorldGame> {
     }
   }
 
-  // ─── Async predictive preloading ──────────────────────────────────────────
+  // ─── Predictive preloading ────────────────────────────────────────────────
 
-  /// Generates (but does not yet render) chunks in the preload ring so that
-  /// chunk data is ready when the player enters the adjacent render zone.
-  /// Uses [Future.microtask] so each chunk yields to the event loop,
-  /// preventing the game-loop from being blocked.
-  ///
-  /// If the player moves to a new chunk centre while a preload is in flight,
-  /// this method restarts with the updated centre coordinates once the
-  /// current pass completes.
-  Future<void> _preloadChunksAsync(int centerX, int centerY) async {
-    _loadInProgress = true;
-    try {
-      for (int x = centerX - preloadDistance;
-          x <= centerX + preloadDistance;
-          x++) {
-        for (int y = centerY - preloadDistance;
-            y <= centerY + preloadDistance;
-            y++) {
-          // If the player has moved, abort this pass – a new one will start.
-          if (x != centerX || y != centerY) {
-            if (_preloadCenterX != centerX || _preloadCenterY != centerY) {
-              _log.fine(
-                  'Preload pass ($centerX,$centerY) abandoned – player moved');
-              return;
-            }
-          }
-
-          // Skip the inner ring – already loaded synchronously
-          if ((x - centerX).abs() <= renderDistance &&
-              (y - centerY).abs() <= renderDistance) {
-            continue;
-          }
-
-          final chunk = grid.getOrCreateChunk(x, y);
-          if (chunk.cells.isEmpty) {
-            // Yield to event loop between each chunk generation
-            await Future.microtask(() {
-              generator.generateChunk(chunk);
-              // Apply saved cell states so they are ready before the chunk renders.
-              game.applySavedCellStatesToChunk(chunk);
-            });
-            _log.fine('Preloaded chunk ($x,$y)');
-          }
-        }
+  /// Queues the chunks of the preload ring around the centre (outside the
+  /// render zone, which loads at once) so their data is ready when the
+  /// pastor walks in.
+  void _queuePreload(int centerX, int centerY) {
+    _preloadQueue.clear();
+    for (int x = centerX - preloadDistance; x <= centerX + preloadDistance; x++) {
+      for (int y = centerY - preloadDistance; y <= centerY + preloadDistance; y++) {
+        if ((x - centerX).abs() <= renderDistance && (y - centerY).abs() <= renderDistance) continue;
+        _preloadQueue.add((x, y));
       }
-    } finally {
-      _loadInProgress = false;
-      // If the centre moved while we were running, start a fresh pass now.
-      if (_preloadCenterX != centerX || _preloadCenterY != centerY) {
-        _preloadChunksAsync(_preloadCenterX, _preloadCenterY);
-      }
+    }
+  }
+
+  /// Generates the next queued chunk – one per frame, so neither the game
+  /// nor the loading spinner stalls (a microtask loop did both, playtest
+  /// 2026-12-29).
+  void _preloadNext() {
+    while (_preloadQueue.isNotEmpty) {
+      final (x, y) = _preloadQueue.removeAt(0);
+      final chunk = grid.getOrCreateChunk(x, y);
+      if (chunk.cells.isNotEmpty) continue;
+      generator.generateChunk(chunk);
+      game.applySavedCellStatesToChunk(chunk);
+      return;
     }
   }
 

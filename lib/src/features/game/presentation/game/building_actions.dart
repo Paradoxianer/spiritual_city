@@ -79,6 +79,22 @@ extension GameBuildingActions on SpiritWorldGame {
       }
     }
 
+    // 📦 Books (📚/🖼️⛪): pay up to the price – with less, the share of
+    // the own insight shrinks alike.
+    var booksPaid = 1.0;
+    if (result.insightShare > 0 && result.playerMaterialsDelta < 0) {
+      final price = -result.playerMaterialsDelta;
+      final paid = materials < price ? materials : price;
+      booksPaid = paid / price;
+      result = BuildingInteractionResult(
+        playerHungerDelta: result.playerHungerDelta,
+        playerMaterialsDelta: -paid,
+        playerInsightDelta: result.playerInsightDelta,
+        insightShare: result.insightShare,
+        reactionEmoji: result.reactionEmoji,
+      );
+    }
+
     // Apply resource deltas immediately
     if (result.playerFaithDelta != 0) gainFaith(result.playerFaithDelta);
     if (result.playerMaterialsDelta > 0) {
@@ -102,7 +118,7 @@ extension GameBuildingActions on SpiritWorldGame {
     }
     // Geistliche Erkenntnis (Insight) from building actions.
     if (result.playerInsightDelta > 0 || result.insightShare > 0) {
-      final gained = result.playerInsightDelta + result.insightShare * progress.insight;
+      final gained = result.playerInsightDelta + result.insightShare * booksPaid * progress.insight;
       progress.addInsight(gained);
       if (result.insightShare > 0) {
         // Show the amount (only 📚/🖼️⛪ carry a share – nothing else to keep).
