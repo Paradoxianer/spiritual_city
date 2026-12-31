@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:hive/hive.dart';
 import 'package:logging/logging.dart';
 import '../../../core/i18n/app_language.dart';
@@ -38,6 +40,26 @@ class MenuRepository {
     await box.delete(id);
     _log.info('Deleted save: $id');
   }
+
+  // --------------- The pastor ----------------------------------------------
+
+  static const _pastorBoxName = 'pastor';
+  static const _pastorKey = 'progress';
+
+  Future<Box<String>> _pastorBox() async =>
+      Hive.isBoxOpen(_pastorBoxName)
+          ? Hive.box<String>(_pastorBoxName)
+          : await Hive.openBox<String>(_pastorBoxName);
+
+  /// The one pastor of this device (its `PlayerProgress` json without the
+  /// city's part), or null before the first save.
+  Future<Map<String, dynamic>?> loadPastor() async {
+    final raw = (await _pastorBox()).get(_pastorKey);
+    return raw == null ? null : (jsonDecode(raw) as Map).cast<String, dynamic>();
+  }
+
+  Future<void> savePastor(Map<String, dynamic> pastor) async =>
+      (await _pastorBox()).put(_pastorKey, jsonEncode(pastor));
 
   // --------------- App Settings ---------------------------------------------
 

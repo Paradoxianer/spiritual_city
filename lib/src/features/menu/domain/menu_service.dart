@@ -4,6 +4,7 @@ import '../../../core/i18n/app_language.dart';
 import '../../../core/i18n/app_strings.dart';
 import '../../../core/i18n/narrator.dart';
 import '../data/menu_repository.dart';
+import '../../game/domain/services/city_crossing.dart';
 import '../../../core/audio/game_sound.dart';
 import 'legal_texts.dart';
 import 'models/app_settings.dart';
@@ -42,6 +43,7 @@ class MenuService {
     _consentVersion = settings.consentVersion;
     TextMode.enabled.value = settings.showTexts;
     Narrator.persist = () => _persistSettings();
+    pastor = await _repository.loadPastor();
     _log.info('MenuService init: lang=${settings.language}, '
         'difficulty=${settings.lastDifficulty}, '
         'tutorialCompleted=$_isTutorialCompleted');
@@ -168,6 +170,7 @@ class MenuService {
   /// If the save no longer exists (deleted in another session), this is a
   /// no-op so the game can still exit cleanly.
   Future<void> updateSaveState(String id, Map<String, dynamic> gameState) async {
+    await _keepPastor(gameState);
     final saves = await _repository.loadAllSaves();
     final existing = saves.where((s) => s.id == id).firstOrNull;
     if (existing == null) {
@@ -176,6 +179,20 @@ class MenuService {
     }
     await _repository.writeSave(existing.copyWithState(gameState));
     _log.info('Updated save state for ${existing.id}');
+  }
+
+  // --------------- The pastor ----------------------------------------------
+
+  /// The one pastor of this device – levels, skills, prayer upgrades,
+  /// wisdom – that goes into every city (playtest 2026-12-31). Null until
+  /// the first save; then the pastor of the first city played is kept.
+  Map<String, dynamic>? pastor;
+
+  Future<void> _keepPastor(Map<String, dynamic> gameState) async {
+    final progress = gameState['progress'];
+    if (progress is! Map) return;
+    pastor = CityCrossing.carry(progress.cast<String, dynamic>());
+    await _repository.savePastor(pastor!);
   }
 
   // --------------- Internal -------------------------------------------------
