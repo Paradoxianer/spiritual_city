@@ -97,6 +97,15 @@ extension GameSaveState on SpiritWorldGame {
     trackedMission.value = state['trackedMission'] as String?;
   }
 
+  /// The device's one pastor comes into this city; the city's own part of
+  /// the progress (church, neighbourhoods, day) stays as saved.
+  void _applyPastor() {
+    final p = pastor;
+    if (p == null) return;
+    progress.loadFromJson({...progress.toJson(), ...p});
+    _checkAndApplyModifiers();
+  }
+
   /// Saves from before the city was closed (playtest 2026-11-20): ground,
   /// people and neighbourhoods beyond its edge are forest now – they no
   /// longer count.

@@ -126,6 +126,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     _game = SpiritWorldGame(
       difficulty: widget.difficulty,
       gameSave: widget.gameSave,
+      pastor: getIt<MenuService>().pastor,
     );
     _game.bridgeCrossed.addListener(_crossBridge);
     // Seed the tutorial-completed flag from global app settings so that a

@@ -170,11 +170,15 @@ class SpiritWorldGame extends FlameGame
   /// back to Hive when the player saves and quits.
   GameSave? gameSave;
 
-  SpiritWorldGame({this.difficulty = Difficulty.normal, this.gameSave}) {
+  SpiritWorldGame({this.difficulty = Difficulty.normal, this.gameSave, this.pastor}) {
     // The city's size shapes everything generated from here on.
     CityLayout.current = CityLayout(gameSave?.citySize ?? CitySize.metropolis);
   }
   
+  /// The device's one pastor (`MenuService.pastor`): put into this city on
+  /// load, over whatever pastor the save holds.
+  final Map<String, dynamic>? pastor;
+
   late final CityGrid grid;
   late final SeedManager seedManager;
   late final CityGenerator generator;
@@ -880,6 +884,7 @@ class SpiritWorldGame extends FlameGame
             '${e.key}': (e.value as num).toInt(),
         };
       }
+      _applyPastor();
 
       player = PlayerComponent(joystick: _createJoystick());
       // Spawn on a boulevard (in the 🌆 big city grid cell (220, 224) =
