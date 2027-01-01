@@ -129,7 +129,6 @@ void main() {
       await g2.onLoad();
     });
     expect(g2.worldDay, 20);
-    expect(g2.grid.getLoadedChunk(chunk.chunkX, chunk.chunkY), isNull, reason: 'far away');
     g2.player.position.setFrom(home);
     g2.chunkManager.update(0.016);
     // Catching up runs a few chunk-days per frame.

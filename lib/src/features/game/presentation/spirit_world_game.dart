@@ -967,7 +967,7 @@ class SpiritWorldGame extends FlameGame
       camera.viewfinder.anchor = Anchor.center;
       camera.viewfinder.position = player.position.clone();
 
-      await Future.delayed(const Duration(milliseconds: 1000));
+      await chunkManager.pregenerate();
       if (hasSavedState && savedState['isSpiritualWorld'] == true) {
         isSpiritualWorld = true;
         _updateHudVisibility();
@@ -1601,7 +1601,12 @@ class SpiritWorldGame extends FlameGame
     await Future.delayed(const Duration(milliseconds: 2000));
 
     // Find the nearest recovery point (pastor house or hospital)
-    final recoveryPos = _findNearestRecoveryPoint();
+    final door = _findNearestRecoveryPoint();
+    // The door cell itself is a wall – waking up in it left the pastor
+    // stuck (playtest 2026-12-29). The street in front of it comes first.
+    final recoveryPos = door == null
+        ? null
+        : _walkableNear(door + Vector2(0, CellComponent.cellSize));
     if (recoveryPos != null) {
       player.position.setFrom(recoveryPos);
       camera.viewfinder.position = recoveryPos.clone();

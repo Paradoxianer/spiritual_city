@@ -190,6 +190,12 @@ class BuildingInteractionService {
   static const double studyInsight = 1.0;
   static const double studyInsightShare = 0.07;
 
+  /// 📦 Books: up to this much is paid for 📚 – with less, the share part
+  /// shrinks alike (the +[studyInsight] always comes). Keeps study from
+  /// being farmed endlessly and gives supplies a use (playtest 2026-12-29).
+  /// Church history costs half.
+  static const double studyMaterials = 20.0;
+
   // Faith from home and from fellowship grows with the pastor: a share of
   // the maximum, so refilling takes the same few prayers at every level.
   // With full practice (×1.5) one prayer gives at most about a third –
@@ -837,6 +843,7 @@ class BuildingInteractionService {
       case 'study':
         return const BuildingInteractionResult(
           playerHungerDelta: -6.0,
+          playerMaterialsDelta: -studyMaterials,
           playerInsightDelta: studyInsight,
           insightShare: studyInsightShare,
           reactionEmoji: '📚💡',
@@ -851,6 +858,7 @@ class BuildingInteractionService {
       case 'churchHistory':
         return const BuildingInteractionResult(
           playerHungerDelta: -4.0,
+          playerMaterialsDelta: -studyMaterials / 2,
           playerInsightDelta: studyInsight / 2,
           insightShare: studyInsightShare / 2,
           reactionEmoji: '🖼️⛪💡',
