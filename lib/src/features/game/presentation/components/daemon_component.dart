@@ -444,24 +444,47 @@ class DaemonComponent extends PositionComponent with HasGameReference<SpiritWorl
     GameSound.play(Sfx.denied, volume: 0.6);
 
     // Paint a 4-cell radius around the player dark red (negative influence).
-    final gx = (game.player.position.x / CellComponent.cellSize).floor();
-    final gy = (game.player.position.y / CellComponent.cellSize).floor();
-    const int blastRadius = 4;
-    for (int dy = -blastRadius; dy <= blastRadius; dy++) {
-      for (int dx = -blastRadius; dx <= blastRadius; dx++) {
-        final dist = math.sqrt(dx * dx + dy * dy);
-        if (dist > blastRadius) continue;
-        final cell = game.grid.getCell(gx + dx, gy + dy);
-        if (cell != null) {
-          final falloff = 1.0 - (dist / blastRadius).clamp(0.0, 1.0);
-          cell.spiritualState =
-              (cell.spiritualState - 0.35 * strength * falloff)
-                  .clamp(-1.0, 1.0);
-        }
-      }
-    }
+    _darken((game.player.position.x / CellComponent.cellSize).floor(),
+        (game.player.position.y / CellComponent.cellSize).floor(), 4, 0.35 * strength);
 
     removeFromParent();
+  }
+
+  /// Cells a daemon left behind roams before it bursts: 4 … 14.
+  static const int roamMin = 4, roamRange = 11;
+
+  /// Radius of that burst in cells – wider than a strike on the pastor, so
+  /// the red spreads instead of only thickening one ring.
+  static const int leftBehindRadius = 7;
+
+  /// Left behind when the pastor leaves the invisible world (playtest
+  /// 2027-01-01: skipped waves were simply gone on the next visit). The
+  /// daemon roams a few cells in a random direction and bursts there; the
+  /// ground around turns red – fleeing leaves it to them (Mt 12,43–45).
+  void burstLeftBehind(math.Random rng) {
+    model.dissolved = true;
+    final strength = (model.energy.abs() / model.initialEnergy.abs()).clamp(0.0, 1.0);
+    final angle = rng.nextDouble() * 2 * math.pi;
+    final roam = roamMin + rng.nextInt(roamRange);
+    _darken((position.x / CellComponent.cellSize).floor() + (math.cos(angle) * roam).round(),
+        (position.y / CellComponent.cellSize).floor() + (math.sin(angle) * roam).round(),
+        leftBehindRadius, 0.35 * strength);
+    removeFromParent();
+  }
+
+  /// Turns the cells within [radius] of ([gx], [gy]) red by [amount],
+  /// fading to the edge.
+  void _darken(int gx, int gy, int radius, double amount) {
+    for (int dy = -radius; dy <= radius; dy++) {
+      for (int dx = -radius; dx <= radius; dx++) {
+        final dist = math.sqrt(dx * dx + dy * dy);
+        if (dist > radius) continue;
+        final cell = game.grid.getCell(gx + dx, gy + dy);
+        if (cell == null) continue;
+        final falloff = 1.0 - dist / radius;
+        cell.spiritualState = (cell.spiritualState - amount * falloff).clamp(-1.0, 1.0);
+      }
+    }
   }
 
   // ── Rendering ──────────────────────────────────────────────────────────────
