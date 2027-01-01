@@ -124,8 +124,18 @@ class SpiritualDynamicsSystem extends Component with HasGameReference<SpiritWorl
     _waveCheck = 0.0;
   }
 
-  /// Leaving: the waves end; the next visit starts at 🌊1.
+  /// Leaving: the waves end; the next visit starts at 🌊1. The wave
+  /// daemons still in the field roam off and burst – the ground is theirs.
   void endWaves() {
+    if (waves.current.isNotEmpty) {
+      var left = 0;
+      for (final d in game.world.children.whereType<DaemonComponent>().toList()) {
+        if (d.model.hostNpcId != null || d.model.dissolved) continue;
+        d.burstLeftBehind(_rng);
+        left++;
+      }
+      if (left > 0) game.lootPickupMessage.value = '👹💥$left 🟥';
+    }
     waves.current = const [];
     game.waveStatus.value = null;
   }

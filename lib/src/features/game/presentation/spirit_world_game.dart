@@ -1118,6 +1118,7 @@ class SpiritWorldGame extends FlameGame
     } else if (wasInSpiritWorld) {
       isFasting = false; // the fast ends with the battle
       tutorialService.onReturnedToCity();
+      spiritualDynamics.endWaves(); // before the check: the daemons left behind burst
       _checkQuarterPrayedFree();
     }
 
@@ -1138,8 +1139,6 @@ class SpiritWorldGame extends FlameGame
         spiritualDynamics.startWaves();
         onWavesBegin();
       }
-    } else {
-      spiritualDynamics.endWaves();
     }
   }
 
