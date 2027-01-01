@@ -20,6 +20,7 @@ extension GameMultiplayer on SpiritWorldGame {
   void attachLink(MpLink link) {
     mp = link;
     mpCode.value = link.code;
+    mpRememberAll();
     _mpSub = link.messages.listen(_onMpMessage);
   }
 
@@ -27,6 +28,7 @@ extension GameMultiplayer on SpiritWorldGame {
     final link = mp;
     if (link == null) return;
     mp = null;
+    mpShadow = null;
     mpCode.value = null;
     await _mpSub?.cancel();
     _mpSub = null;
@@ -57,6 +59,14 @@ extension GameMultiplayer on SpiritWorldGame {
         remotePastors.keys.where((id) => !seen.contains(id)).toList().forEach((id) {
           remotePastors.remove(id)?.removeFromParent();
         });
+      case 'sync':
+        final link = mp;
+        if (link == null || link.isHost) return;
+        _mpSendActs(link); // own changes first, then the founder's values
+        mpApplySync(m);
+      case 'acts':
+        final at = remotePastors[m['from']]?.target;
+        if (at != null && isHosting) mpApplyActs(at, m);
       case 'closed':
         if (mp != null) {
           wakeupMessage.value = '🤝❌';
@@ -93,6 +103,11 @@ extension GameMultiplayer on SpiritWorldGame {
   void _mpTick(double dt) {
     final link = mp;
     if (link == null) return;
+    _mpSyncTimer += dt;
+    if (_mpSyncTimer >= GameWorldSync.syncInterval) {
+      _mpSyncTimer = 0;
+      _mpSyncBeat(link);
+    }
     _mpTimer += dt;
     if (_mpTimer < posInterval) return;
     _mpTimer = 0;

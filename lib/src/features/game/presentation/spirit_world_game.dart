@@ -1,7 +1,8 @@
 import '../../../core/utils/text_cache.dart';
 import 'dart:async';
 import 'dart:ui' as ui;
-import 'dart:math' show Random, min, pi;
+import 'dart:convert' show jsonEncode;
+import 'dart:math' show Random, max, min, pi;
 import 'dart:typed_data';
 import 'package:flame/components.dart';
 import 'package:flame/events.dart';
@@ -80,6 +81,7 @@ import 'game_screen.dart';
 import 'components/remote_pastor_component.dart';
 import '../../multiplayer/mp_link.dart';
 import '../../multiplayer/mp_session.dart';
+import '../../multiplayer/mp_shadow.dart';
 import '../../multiplayer/mp_snapshot.dart';
 
 part 'game/learning_control.dart';
@@ -93,6 +95,7 @@ part 'game/interior_control.dart';
 part 'game/mission_tracking.dart';
 part 'game/spirit_waves_control.dart';
 part 'game/multiplayer_control.dart';
+part 'game/multiplayer_sync.dart';
 
 /// Whether keyboard shortcut hint badges should be shown on HUD buttons.
 /// True on desktop (Windows / Linux / macOS) and web; false on mobile.
@@ -1458,6 +1461,10 @@ class SpiritWorldGame extends FlameGame
   MpLink? mp;
   StreamSubscription<Map<String, dynamic>>? _mpSub;
   double _mpTimer = 0;
+  double _mpSyncTimer = 0;
+
+  /// What the other side last knew of the city (world sync).
+  MpShadow? mpShadow;
   final Map<int, RemotePastorComponent> remotePastors = {};
 
   /// Room code while the city is shared (shown in the HUD).

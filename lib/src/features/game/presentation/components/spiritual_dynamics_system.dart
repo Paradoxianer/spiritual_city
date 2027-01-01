@@ -81,12 +81,15 @@ class SpiritualDynamicsSystem extends Component with HasGameReference<SpiritWorl
       _prayerAttractionTimer -= dt;
       if (_prayerAttractionTimer < 0) _prayerAttractionTimer = 0;
     }
-    _continueDay();
-    game.continueCatchUp();
-    _timer += dt;
-    if (_timer >= tickInterval) {
-      _timer = 0.0;
-      _tick();
+    // 🤝 A guest's city lives on the founder's side.
+    if (!game.isGuest) {
+      _continueDay();
+      game.continueCatchUp();
+      _timer += dt;
+      if (_timer >= tickInterval) {
+        _timer = 0.0;
+        _tick();
+      }
     }
 
     // ── In the invisible world: the tutorial daemon, or the 🌊 waves ─────────

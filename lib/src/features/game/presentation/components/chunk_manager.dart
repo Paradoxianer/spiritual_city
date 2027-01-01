@@ -150,6 +150,16 @@ class ChunkManager extends Component with HasGameReference<SpiritWorldGame> {
   }
 
   void _loadChunk(int cx, int cy) {
+    final chunk = _populate(cx, cy);
+    final chunkComp = ChunkComponent(chunk);
+    _renderedChunks[chunk.id] = chunkComp;
+    parent?.add(chunkComp);
+  }
+
+  /// Generates the chunk if needed and, the first time, its people and
+  /// buildings – without drawing it (the founder keeps the city alive
+  /// around guests this way, multiplayer).
+  CityChunk _populate(int cx, int cy) {
     final chunk = grid.getOrCreateChunk(cx, cy);
 
     if (chunk.cells.isEmpty) {
@@ -157,10 +167,6 @@ class ChunkManager extends Component with HasGameReference<SpiritWorldGame> {
       // Apply any saved spiritual-state overrides for these cells.
       game.applySavedCellStatesToChunk(chunk);
     }
-
-    final chunkComp = ChunkComponent(chunk);
-    _renderedChunks[chunk.id] = chunkComp;
-    parent?.add(chunkComp);
 
     // Create NPC components only the first time this chunk is loaded.
     // They stay in the world permanently and walk around.
@@ -198,10 +204,30 @@ class ChunkManager extends Component with HasGameReference<SpiritWorldGame> {
       // Spawn building entrance components.
       _spawnBuildingComponents(chunk, npcsByBuilding);
 
+      // 🤝 As generated and saved – before the missed days change it.
+      game.mpRemember(chunk, npcs);
+
       // Days this part of the city missed since the save (#194).
       game.catchUpChunk(chunk);
 
       _log.fine('Created ${npcs.length} NPCs for chunk (${chunk.id})');
+    }
+    return chunk;
+  }
+
+  /// Chunks to populate around other pastors, one per frame.
+  final List<(int, int)> _aroundQueue = [];
+
+  /// 🤝 Keeps the city alive around another pastor at [pos]: the chunks
+  /// within [renderDistance] get their people and buildings.
+  void keepAround(Vector2 pos) {
+    const span = CityChunk.chunkSize * CellComponent.cellSize;
+    final cx = (pos.x / span).floor(), cy = (pos.y / span).floor();
+    for (int x = cx - renderDistance; x <= cx + renderDistance; x++) {
+      for (int y = cy - renderDistance; y <= cy + renderDistance; y++) {
+        if (_chunksWithNPCs.contains('$x,$y') || _aroundQueue.contains((x, y))) continue;
+        _aroundQueue.add((x, y));
+      }
     }
   }
 
@@ -390,6 +416,11 @@ class ChunkManager extends Component with HasGameReference<SpiritWorldGame> {
   /// nor the loading spinner stalls (a microtask loop did both, playtest
   /// 2026-12-29).
   void _preloadNext() {
+    if (_aroundQueue.isNotEmpty) {
+      final (x, y) = _aroundQueue.removeAt(0);
+      _populate(x, y);
+      return;
+    }
     while (_preloadQueue.isNotEmpty) {
       final (x, y) = _preloadQueue.removeAt(0);
       final chunk = grid.getOrCreateChunk(x, y);
